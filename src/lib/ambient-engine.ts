@@ -8,6 +8,10 @@ type Engine = {
   stop: () => void;
   setVolume: (v: number) => void;
   playing: () => boolean;
+  /** 0–1 bar heights for a tiny visualizer */
+  getLevels: (bars?: number) => number[];
+  /** Soft beat pulse 0–1 for icon bounce */
+  getPulse: () => number;
 };
 
 let shared: Engine | null = null;
@@ -150,12 +154,17 @@ function createEngine(): Engine {
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
   let bus: GainNode | null = null;
+  let analyser: AnalyserNode | null = null;
   let noise: AudioBufferSourceNode | null = null;
   let timers: number[] = [];
   let alive = false;
   let volume = 0.55;
   let sectionIndex = 0;
   let bar = 0;
+  let beatStep = 0;
+  let lastBeatAt = 0;
+  const bpm = 74;
+  const stepMs = (60_000 / bpm) / 2; // 8th notes
 
   function ensureContext() {
     if (ctx && ctx.state !== "closed") return;
@@ -168,6 +177,9 @@ function createEngine(): Engine {
     master.gain.value = volume;
     bus = ctx.createGain();
     bus.gain.value = 1;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.78;
     // Soft “room” via delayed quieter bus
     const delay = ctx.createDelay(1.2);
     delay.delayTime.value = 0.28;
@@ -176,7 +188,8 @@ function createEngine(): Engine {
     const delayFilter = ctx.createBiquadFilter();
     delayFilter.type = "lowpass";
     delayFilter.frequency.value = 1800;
-    bus.connect(master);
+    bus.connect(analyser);
+    analyser.connect(master);
     bus.connect(delay);
     delay.connect(delayFilter);
     delayFilter.connect(delayGain);
@@ -338,7 +351,7 @@ function createEngine(): Engine {
   }
 
   /** Soft lofi “hat” — short filtered noise click */
-  function playHat(when: number) {
+  function playHat(when: number, peak = 0.04) {
     if (!ctx || !bus) return;
     const length = Math.floor(ctx.sampleRate * 0.05);
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -350,9 +363,9 @@ function createEngine(): Engine {
     src.buffer = buffer;
     const filter = ctx.createBiquadFilter();
     filter.type = "highpass";
-    filter.frequency.value = 4000;
+    filter.frequency.value = 4200;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.035, when);
+    g.gain.setValueAtTime(peak, when);
     g.gain.linearRampToValueAtTime(0, when + 0.05);
     src.connect(filter);
     filter.connect(g);
@@ -362,19 +375,77 @@ function createEngine(): Engine {
   }
 
   /** Soft kick thud */
-  function playKick(when: number) {
+  function playKick(when: number, peak = 0.16) {
     if (!ctx || !bus) return;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(110, when);
-    osc.frequency.exponentialRampToValueAtTime(42, when + 0.18);
-    g.gain.setValueAtTime(0.14, when);
-    g.gain.linearRampToValueAtTime(0, when + 0.22);
+    osc.frequency.setValueAtTime(118, when);
+    osc.frequency.exponentialRampToValueAtTime(40, when + 0.2);
+    g.gain.setValueAtTime(peak, when);
+    g.gain.linearRampToValueAtTime(0, when + 0.24);
     osc.connect(g);
     g.connect(bus);
     osc.start(when);
-    osc.stop(when + 0.25);
+    osc.stop(when + 0.26);
+  }
+
+  /** Soft snare / clap — filtered noise body */
+  function playSnare(when: number) {
+    if (!ctx || !bus) return;
+    const length = Math.floor(ctx.sampleRate * 0.12);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.28));
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 1800;
+    filter.Q.value = 0.7;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.07, when);
+    g.gain.linearRampToValueAtTime(0, when + 0.12);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(bus);
+    src.start(when);
+    src.stop(when + 0.13);
+    // Tiny body tone
+    tone(180, when, {
+      type: "triangle",
+      attack: 0.005,
+      hold: 0.02,
+      release: 0.08,
+      peak: 0.04,
+      filterHz: 600,
+    });
+  }
+
+  /** Steady soft lofi beat — kick / snare / hats at ~74 BPM */
+  function scheduleBeatLoop() {
+    if (!ctx || !alive) return;
+    const tick = () => {
+      if (!ctx || !alive) return;
+      const t = ctx.currentTime + 0.01;
+      const step = beatStep % 8;
+      lastBeatAt = performance.now();
+
+      // Pattern: K . H . S . H . | K . H k S . H .
+      if (step === 0 || step === 4) playKick(t, step === 0 ? 0.17 : 0.14);
+      if (step === 6 && Math.random() > 0.35) playKick(t, 0.08); // ghost
+      if (step === 2 || step === 6) playSnare(t);
+      playHat(t, step % 2 === 0 ? 0.045 : 0.028);
+      if (Math.random() > 0.7 && step % 2 === 1) {
+        playHat(t + stepMs / 2000, 0.02); // swung ghost hat
+      }
+
+      beatStep += 1;
+      later(stepMs, tick);
+    };
+    tick();
   }
 
   function currentSection(): Section {
@@ -401,9 +472,6 @@ function createEngine(): Engine {
       const t = ctx.currentTime + 0.02;
       playChord(s.chords[i]!, t, s.filterHz, s.mood);
       playBass(s.bass[i]!, t + 0.04);
-      if (Math.random() > 0.25) playKick(t);
-      if (Math.random() > 0.4) playHat(t + 0.22);
-      if (Math.random() > 0.55) playHat(t + 0.55);
       bar += 1;
       later(s.chordMs + (Math.random() * 400 - 150), chordTick);
     };
@@ -477,6 +545,7 @@ function createEngine(): Engine {
     later(700, melodyTick);
     later(3500, fillTick);
     later(5500, arpTick);
+    scheduleBeatLoop();
   }
 
   return {
@@ -490,12 +559,14 @@ function createEngine(): Engine {
       await ctx.resume();
       sectionIndex = Math.floor(Math.random() * SECTIONS.length);
       bar = 0;
+      beatStep = 0;
       startNoise();
       alive = true;
       const s = currentSection();
       playChord(s.chords[0]!, ctx.currentTime + 0.01, s.filterHz, s.mood);
       playMelody(s.melody[0]!, ctx.currentTime + 0.08, s.filterHz);
       playBass(s.bass[0]!, ctx.currentTime + 0.05);
+      playKick(ctx.currentTime + 0.02);
       scheduleSectionLoops();
     },
     stop() {
@@ -512,7 +583,9 @@ function createEngine(): Engine {
       ctx = null;
       master = null;
       bus = null;
+      analyser = null;
       bar = 0;
+      beatStep = 0;
     },
     setVolume(v: number) {
       volume = Math.max(0, Math.min(1, v));
@@ -520,6 +593,30 @@ function createEngine(): Engine {
     },
     playing() {
       return alive;
+    },
+    getLevels(bars = 5) {
+      if (!analyser || !alive) return Array.from({ length: bars }, () => 0.08);
+      const binCount = analyser.frequencyBinCount;
+      const data = new Uint8Array(binCount);
+      analyser.getByteFrequencyData(data);
+      const out: number[] = [];
+      const slice = Math.max(1, Math.floor(binCount / bars));
+      for (let i = 0; i < bars; i++) {
+        let sum = 0;
+        for (let j = 0; j < slice; j++) {
+          sum += data[i * slice + j] ?? 0;
+        }
+        const avg = sum / slice / 255;
+        out.push(Math.min(1, 0.12 + avg * 1.35));
+      }
+      return out;
+    },
+    getPulse() {
+      if (!alive) return 0;
+      const elapsed = performance.now() - lastBeatAt;
+      const half = stepMs;
+      const x = Math.max(0, 1 - elapsed / half);
+      return x * x;
     },
   };
 }

@@ -9,7 +9,7 @@ import {
   Sparkles,
   RotateCcw,
 } from "lucide-react";
-import { AmbientMusic } from "@/components/ambient-music";
+import { AmbientMusic, HubMusicViz } from "@/components/ambient-music";
 import { HubAtmosphere } from "@/components/hub-atmosphere";
 import { Onboarding } from "@/components/onboarding";
 import { TodayPanel } from "@/components/today-panel";
@@ -31,6 +31,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "cards", label: "Cards", icon: <Layers className="size-4" /> },
   { id: "settings", label: "More", icon: <Settings2 className="size-4" /> },
 ];
+
 
 export function AppShell() {
   const { ready, syncStatus, state } = useStore();
@@ -63,7 +64,7 @@ export function AppShell() {
           <div className="absolute inset-3 hub-ring animate-ring" style={{ animationDelay: "0.8s" }} />
           <div className="absolute inset-6 rounded-full bg-gradient-to-br from-leaf/50 via-mana/30 to-teal/40 blur-[2px]" />
           <div className="relative flex size-14 items-center justify-center rounded-full bg-white/70 mana-edge backdrop-blur-sm sm:size-16">
-            <Sparkles className="size-6 text-teal animate-leaf" />
+            <HubMusicViz />
           </div>
         </div>
 
