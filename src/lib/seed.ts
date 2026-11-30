@@ -436,10 +436,11 @@ export function createSeedState(): AppState {
   }));
 
   return {
-    version: 3,
+    version: 4,
     cards,
     modules: PATH_MODULES.map((m) => ({ ...m })),
     logs: [],
+    solvedProblems: [],
     settings: {
       dailyGoal: 15,
       commitment:

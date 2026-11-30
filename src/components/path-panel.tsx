@@ -65,22 +65,36 @@ export function PathPanel() {
           NeetCode patterns (Phase 0)
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Work these in order. Learn the cue, grind that bucket, rewrite from
-          memory next day.
+          Work these in order. Log finished problems on the Patterns tab — they
+          show up as completed under each pattern.
         </p>
         <ol className="mt-4 space-y-2.5">
-          {NEETCODE_PATTERNS.map((p, i) => (
-            <li
-              key={p.name}
-              className="flex gap-3 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm"
-            >
-              <span className="w-6 shrink-0 font-medium text-teal">{i + 1}</span>
-              <div className="min-w-0">
-                <p className="font-medium text-ink">{p.name}</p>
-                <p className="text-muted-foreground">{p.cue}</p>
-              </div>
-            </li>
-          ))}
+          {NEETCODE_PATTERNS.map((p, i) => {
+            const n = (state.solvedProblems ?? []).filter(
+              (prob) => prob.pattern === p.name,
+            ).length;
+            return (
+              <li
+                key={p.name}
+                className="flex gap-3 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm"
+              >
+                <span className="w-6 shrink-0 font-medium text-teal">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-medium text-ink">{p.name}</p>
+                    {n > 0 && (
+                      <span className="rounded-md bg-teal/25 px-1.5 py-0.5 text-[11px] text-ink">
+                        {n} completed
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground">{p.cue}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
 

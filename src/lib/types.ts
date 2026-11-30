@@ -49,11 +49,22 @@ export type AppSettings = {
   onboardingDone: boolean;
 };
 
+/** A NeetCode / LeetCode problem you finished */
+export type SolvedProblem = {
+  id: string;
+  title: string;
+  pattern: string;
+  completedAt: string;
+  /** Whether pattern was auto-detected or picked by you */
+  patternSource: "auto" | "manual";
+};
+
 export type AppState = {
-  version: 3;
+  version: 4;
   cards: Card[];
   modules: PathModule[];
   logs: DailyLog[];
+  solvedProblems: SolvedProblem[];
   settings: AppSettings;
   streak: number;
   longestStreak: number;

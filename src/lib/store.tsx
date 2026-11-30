@@ -20,6 +20,7 @@ import type {
   ModuleStatus,
   PathModule,
   Rating,
+  SolvedProblem,
 } from "./types";
 
 type Store = {
@@ -28,6 +29,13 @@ type Store = {
   review: (cardId: string, rating: Rating) => void;
   addCard: (front: string, back: string, moduleId: string) => void;
   deleteCard: (cardId: string) => void;
+  addSolvedProblem: (input: {
+    title: string;
+    pattern: string;
+    patternSource: "auto" | "manual";
+  }) => void;
+  deleteSolvedProblem: (id: string) => void;
+  setSolvedProblemPattern: (id: string, pattern: string) => void;
   setModuleStatus: (moduleId: string, status: ModuleStatus) => void;
   advanceModule: (moduleId: string) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
@@ -39,10 +47,11 @@ const StoreContext = createContext<Store | null>(null);
 
 function emptyState(): AppState {
   return {
-    version: 3,
+    version: 4,
     cards: [],
     modules: [],
     logs: [],
+    solvedProblems: [],
     settings: {
       dailyGoal: 15,
       commitment: "",
@@ -163,6 +172,48 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const addSolvedProblem = useCallback(
+    (input: {
+      title: string;
+      pattern: string;
+      patternSource: "auto" | "manual";
+    }) => {
+      setAppState((prev) => {
+        const problem: SolvedProblem = {
+          id: `prob-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          title: input.title.trim(),
+          pattern: input.pattern,
+          completedAt: new Date().toISOString(),
+          patternSource: input.patternSource,
+        };
+        const streakInfo = computeStreakAfterStudy(prev);
+        return {
+          ...prev,
+          ...streakInfo,
+          solvedProblems: [problem, ...(prev.solvedProblems ?? [])],
+          logs: upsertTodayLog(prev, { checkedIn: true }),
+        };
+      });
+    },
+    [],
+  );
+
+  const deleteSolvedProblem = useCallback((id: string) => {
+    setAppState((prev) => ({
+      ...prev,
+      solvedProblems: (prev.solvedProblems ?? []).filter((p) => p.id !== id),
+    }));
+  }, []);
+
+  const setSolvedProblemPattern = useCallback((id: string, pattern: string) => {
+    setAppState((prev) => ({
+      ...prev,
+      solvedProblems: (prev.solvedProblems ?? []).map((p) =>
+        p.id === id ? { ...p, pattern, patternSource: "manual" as const } : p,
+      ),
+    }));
+  }, []);
+
   const setModuleStatus = useCallback((moduleId: string, status: ModuleStatus) => {
     setAppState((prev) => ({
       ...prev,
@@ -231,6 +282,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       review,
       addCard,
       deleteCard,
+      addSolvedProblem,
+      deleteSolvedProblem,
+      setSolvedProblemPattern,
       setModuleStatus,
       advanceModule,
       updateSettings,
@@ -243,6 +297,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       review,
       addCard,
       deleteCard,
+      addSolvedProblem,
+      deleteSolvedProblem,
+      setSolvedProblemPattern,
       setModuleStatus,
       advanceModule,
       updateSettings,

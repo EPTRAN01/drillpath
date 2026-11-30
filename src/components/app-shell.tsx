@@ -1,20 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, Map, Layers, Settings2 } from "lucide-react";
+import { BookOpen, Map, Layers, Settings2, Shapes } from "lucide-react";
 import { Onboarding } from "@/components/onboarding";
 import { TodayPanel } from "@/components/today-panel";
 import { PathPanel } from "@/components/path-panel";
+import { PatternsPanel } from "@/components/patterns-panel";
 import { DecksPanel } from "@/components/decks-panel";
 import { SettingsPanel } from "@/components/settings-panel";
 import { useStore } from "@/lib/store";
 import { dueCount } from "@/lib/stats";
 
-type Tab = "today" | "path" | "cards" | "settings";
+type Tab = "today" | "path" | "patterns" | "cards" | "settings";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "today", label: "Today", icon: <BookOpen className="size-4" /> },
   { id: "path", label: "Path", icon: <Map className="size-4" /> },
+  { id: "patterns", label: "Patterns", icon: <Shapes className="size-4" /> },
   { id: "cards", label: "Cards", icon: <Layers className="size-4" /> },
   { id: "settings", label: "Settings", icon: <Settings2 className="size-4" /> },
 ];
@@ -23,6 +25,7 @@ export function AppShell() {
   const { ready, state } = useStore();
   const [tab, setTab] = useState<Tab>("today");
   const due = dueCount(state);
+  const solved = state.solvedProblems?.length ?? 0;
 
   if (!ready) {
     return (
@@ -49,26 +52,38 @@ export function AppShell() {
             NeetCode patterns · ML phases · finish lines
           </p>
         </div>
-        {due > 0 && tab !== "today" && (
-          <button
-            type="button"
-            onClick={() => setTab("today")}
-            className="rounded-full bg-amber px-3 py-1 text-xs font-medium text-amber-foreground"
-          >
-            {due} due
-          </button>
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {solved > 0 && tab !== "patterns" && (
+            <button
+              type="button"
+              onClick={() => setTab("patterns")}
+              className="rounded-full bg-teal/20 px-3 py-1 text-xs font-medium text-ink"
+            >
+              {solved} solved
+            </button>
+          )}
+          {due > 0 && tab !== "today" && (
+            <button
+              type="button"
+              onClick={() => setTab("today")}
+              className="rounded-full bg-amber px-3 py-1 text-xs font-medium text-amber-foreground"
+            >
+              {due} due
+            </button>
+          )}
+        </div>
       </header>
 
       <main className="relative flex-1">
         {tab === "today" && <TodayPanel />}
         {tab === "path" && <PathPanel />}
+        {tab === "patterns" && <PatternsPanel />}
         {tab === "cards" && <DecksPanel />}
         {tab === "settings" && <SettingsPanel />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card/90 backdrop-blur-md">
-        <div className="mx-auto grid max-w-3xl grid-cols-4 gap-1 px-2 py-2 sm:px-4">
+        <div className="mx-auto grid max-w-3xl grid-cols-5 gap-0.5 px-1 py-2 sm:gap-1 sm:px-4">
           {TABS.map((t) => {
             const active = tab === t.id;
             return (
@@ -76,7 +91,7 @@ export function AppShell() {
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs transition ${
+                className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] transition sm:text-xs ${
                   active
                     ? "bg-teal/15 text-ink"
                     : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
