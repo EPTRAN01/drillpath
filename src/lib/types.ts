@@ -23,11 +23,15 @@ export type ModuleStatus = "locked" | "current" | "done";
 
 export type PathModule = {
   id: string;
+  /** Display phase number, e.g. 0 for Phase 0 */
+  phase: number;
   order: number;
   title: string;
+  when: string;
   why: string;
   focus: string[];
-  projectHint: string;
+  /** Resume/GitHub finish line for this phase */
+  finishLine: string;
   status: ModuleStatus;
 };
 
@@ -46,7 +50,7 @@ export type AppSettings = {
 };
 
 export type AppState = {
-  version: 1;
+  version: 2;
   cards: Card[];
   modules: PathModule[];
   logs: DailyLog[];

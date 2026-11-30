@@ -1,16 +1,26 @@
 # Drillpath
 
-Spaced-repetition study app for staying on a **CS → machine learning** path — daily reviews, a guided curriculum, streaks, and check-ins.
+Spaced-repetition study app for **Ethan’s roadmap.sh machine learning path** — ordered for a sophomore targeting Summer **2027** and **2028** internships.
 
 ## What it does
 
 - **Card status** — every card sits in **Needs review**, **Learning**, or **Completed**
-- **Today** — clear needs-review first (SM-2), hit a daily goal, streak + weekly check-ins, “right direction” tip
-- **Path** — seven modules from Python → math → data → classic ML → PyTorch → interview DSA → portfolio; per-module status counts
-- **Cards** — filter by status or module; starter deck included; add/delete your own prompts
+- **Today** — clear needs-review first (SM-2), hit a daily goal, streak + weekly check-ins, current phase finish line
+- **Path** — Phases 0–4 with when/focus/done-when, efficiency rules, and “later or skip”
+- **Cards** — filter by status or phase; starter deck from the roadmap; add your own
 - **Settings** — daily goal, commitment text, reset local data
 
-All progress is saved in **your browser’s localStorage** (no account required).
+Progress is saved in **browser localStorage** (no account). Updating to this roadmap version reseeds the path if you were on the older deck.
+
+## The path (summary)
+
+| Phase | When | Focus | Done when |
+| --- | --- | --- | --- |
+| 0 | Now → end of finals | Python via LeetCode | 30 problems in Python |
+| 1 | Winter break | Math, NumPy, regression | Linear regression from scratch |
+| 2 | Jan–Mar 2027 | Stats, data, sklearn | Roblox churn model shipped |
+| 3 | Apr–Jun 2027 | Neural nets + PyTorch | Image classifier |
+| 4 | Summer–Fall 2027 | NLP + transformers | Small pretrained text project |
 
 ## Run locally
 
@@ -21,20 +31,10 @@ npm run dev
 
 Open [http://localhost:3847](http://localhost:3847).
 
-Production:
-
 ```bash
 npm run build
 npm start
 ```
-
-## How to use it
-
-1. Set a daily review goal (10–15 is a good start) and a short commitment.
-2. Clear **due** cards before diving into new tutorials.
-3. Work the current **Path** module’s focus list and project hint.
-4. Check in when you study (or when you skipped) so the week grid stays honest.
-5. Add cards for anything you keep forgetting.
 
 ## Stack
 

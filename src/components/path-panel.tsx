@@ -3,6 +3,7 @@
 import { Check, Lock, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EFFICIENCY_RULES, LATER_OR_SKIP } from "@/lib/seed";
 import { useStore } from "@/lib/store";
 import { moduleProgress } from "@/lib/stats";
 
@@ -11,14 +12,53 @@ export function PathPanel() {
   const modules = [...state.modules].sort((a, b) => a.order - b.order);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="animate-rise">
-        <h2 className="font-heading text-2xl text-ink">CS → ML path</h2>
+        <h2 className="font-heading text-2xl text-ink">The whole path</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          One module at a time. Mark done when you can explain it and ship the
-          project hint — not when you watched a video.
+          roadmap.sh ML topics, ordered for a sophomore targeting Summer 2027 /
+          2028 internships. One phase at a time — each builds on the last.
         </p>
       </div>
+
+      <section className="animate-rise overflow-x-auto rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm">
+        <table className="w-full min-w-[36rem] text-left text-sm">
+          <thead className="border-b border-border/70 text-xs uppercase tracking-[0.08em] text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2.5 font-medium">Phase</th>
+              <th className="px-3 py-2.5 font-medium">When</th>
+              <th className="px-3 py-2.5 font-medium">Focus</th>
+              <th className="px-3 py-2.5 font-medium">Done when</th>
+            </tr>
+          </thead>
+          <tbody>
+            {modules.map((m) => (
+              <tr
+                key={m.id}
+                className={`border-b border-border/40 last:border-0 ${
+                  m.status === "current" ? "bg-amber/15" : ""
+                }`}
+              >
+                <td className="px-3 py-2.5 font-medium text-ink">{m.phase}</td>
+                <td className="px-3 py-2.5 text-muted-foreground">{m.when}</td>
+                <td className="px-3 py-2.5">{m.title}</td>
+                <td className="px-3 py-2.5 text-muted-foreground">{m.finishLine}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="animate-rise rounded-2xl border border-border/80 bg-card/80 p-5 backdrop-blur-sm">
+        <h3 className="font-heading text-xl text-ink">
+          Rules that make it efficient
+        </h3>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground/90">
+          {EFFICIENCY_RULES.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ol>
+      </section>
 
       <ol className="space-y-3">
         {modules.map((mod, i) => {
@@ -39,41 +79,58 @@ export function PathPanel() {
               }`}
               style={{ animationDelay: `${i * 50}ms` }}
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex gap-3">
-                  <span
-                    className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-medium ${
-                      done
-                        ? "bg-teal text-teal-foreground"
-                        : current
-                          ? "bg-amber text-amber-foreground"
-                          : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {done ? <Check className="size-4" /> : locked ? <Lock className="size-3.5" /> : mod.order}
-                  </span>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-heading text-lg text-ink">{mod.title}</h3>
-                      {current && <Badge className="bg-amber/80 text-amber-foreground">Now</Badge>}
-                      {done && <Badge variant="secondary">Done</Badge>}
-                    </div>
-                    <p className="mt-1 text-sm text-muted-foreground">{mod.why}</p>
+              <div className="flex gap-3">
+                <span
+                  className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-medium ${
+                    done
+                      ? "bg-teal text-teal-foreground"
+                      : current
+                        ? "bg-amber text-amber-foreground"
+                        : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {done ? (
+                    <Check className="size-4" />
+                  ) : locked ? (
+                    <Lock className="size-3.5" />
+                  ) : (
+                    mod.phase
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-heading text-lg text-ink">
+                      Phase {mod.phase}: {mod.title}
+                    </h3>
+                    {current && (
+                      <Badge className="bg-amber/80 text-amber-foreground">
+                        Now
+                      </Badge>
+                    )}
+                    {done && <Badge variant="secondary">Done</Badge>}
                   </div>
+                  <p className="mt-1 text-xs uppercase tracking-[0.1em] text-muted-foreground">
+                    {mod.when}
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{mod.why}</p>
                 </div>
               </div>
 
               {!locked && (
                 <>
-                  <ul className="mt-3 space-y-1 pl-11 text-sm text-foreground/85">
+                  <ul className="mt-3 space-y-1.5 pl-11 text-sm text-foreground/85">
                     {mod.focus.map((f) => (
                       <li key={f}>· {f}</li>
                     ))}
                   </ul>
-                  <p className="mt-3 pl-11 text-sm">
-                    <span className="font-medium text-teal">Project: </span>
-                    {mod.projectHint}
-                  </p>
+                  <div className="mt-4 rounded-xl bg-secondary/70 p-3 pl-4 sm:ml-11 sm:pl-3">
+                    <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
+                      Finish line
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-ink">
+                      {mod.finishLine}
+                    </p>
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-2 pl-11 text-xs">
                     <span className="rounded-md bg-amber/30 px-1.5 py-0.5 text-amber-foreground">
                       Needs review {prog.needs_review}
@@ -94,7 +151,7 @@ export function PathPanel() {
                     className="bg-teal text-teal-foreground hover:bg-teal/90"
                     onClick={() => advanceModule(mod.id)}
                   >
-                    Mark module done
+                    Mark finish line shipped
                     <ArrowRight className="size-4" data-icon="inline-end" />
                   </Button>
                 </div>
@@ -107,7 +164,7 @@ export function PathPanel() {
                     size="sm"
                     onClick={() => setModuleStatus(mod.id, "current")}
                   >
-                    Unlock as current
+                    Unlock next phase
                   </Button>
                 </div>
               )}
@@ -115,6 +172,19 @@ export function PathPanel() {
           );
         })}
       </ol>
+
+      <section className="animate-rise rounded-2xl border border-dashed border-border bg-card/50 p-5">
+        <h3 className="font-heading text-xl text-ink">Later or skip for now</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          On roadmap.sh, but they don’t help land a first internship. Come back
+          after Phase 4.
+        </p>
+        <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
+          {LATER_OR_SKIP.map((item) => (
+            <li key={item}>· {item}</li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -1,15 +1,21 @@
 import { createSeedState } from "./seed";
 import type { AppState } from "./types";
 
-const KEY = "drillpath-state-v1";
+const KEY = "drillpath-state-v2";
+const LEGACY_KEYS = ["drillpath-state-v1"];
 
 export function loadState(): AppState {
   if (typeof window === "undefined") return createSeedState();
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return createSeedState();
+    if (!raw) {
+      for (const legacy of LEGACY_KEYS) {
+        localStorage.removeItem(legacy);
+      }
+      return createSeedState();
+    }
     const parsed = JSON.parse(raw) as AppState;
-    if (parsed?.version !== 1 || !Array.isArray(parsed.cards)) {
+    if (parsed?.version !== 2 || !Array.isArray(parsed.cards) || !Array.isArray(parsed.modules)) {
       return createSeedState();
     }
     return parsed;
@@ -26,4 +32,7 @@ export function saveState(state: AppState): void {
 export function clearState(): void {
   if (typeof window === "undefined") return;
   localStorage.removeItem(KEY);
+  for (const legacy of LEGACY_KEYS) {
+    localStorage.removeItem(legacy);
+  }
 }

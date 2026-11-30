@@ -5,96 +5,104 @@ function id(prefix: string, n: number) {
   return `${prefix}-${n}`;
 }
 
+export const EFFICIENCY_RULES = [
+  "One phase at a time. Finish its project before opening the next phase.",
+  "1 hour a day on ML, on top of LeetCode, not instead of it.",
+  "Code every concept. If you only watched it, it doesn’t count.",
+  "Every phase ends with a project you can put on your resume or GitHub.",
+  "Finals and rent come first. The roadmap pauses during exam weeks.",
+] as const;
+
+export const LATER_OR_SKIP = [
+  "RNNs, LSTMs, and GRUs",
+  "GANs and autoencoders",
+  "Reinforcement learning (Q-learning, DQN, policy gradients, actor-critic)",
+  "SVD, the Jacobian and Hessian",
+  "Explainable AI",
+] as const;
+
 export const PATH_MODULES: PathModule[] = [
   {
-    id: "python-fundamentals",
+    id: "phase-0-python-leetcode",
+    phase: 0,
     order: 1,
-    title: "Python that actually sticks",
-    why: "ML lives in Python. Weak Python = you fight the language instead of the problem.",
+    title: "Python through LeetCode",
+    when: "Now → end of finals",
+    why: "Learn Python by solving problems — not by watching a separate course. These are the tools every later phase needs.",
     focus: [
-      "Functions, modules, virtualenvs",
-      "List/dict comprehensions, typing basics",
-      "Reading stack traces without panic",
+      "Basic syntax, variables, data types, conditionals, loops (NeetCode Arrays & Hashing + Two Pointers)",
+      "Data structures & built-ins: dict, set, Counter, enumerate, sorted(key=…), list comprehensions — write one down per problem",
+      "Functions, exceptions, OOP — one class-based problem a week (LRU Cache, Min Stack)",
     ],
-    projectHint: "Build a CLI that cleans a messy CSV and prints summary stats.",
+    finishLine:
+      "30 LeetCode problems solved in Python, each rewritten from memory the next day.",
     status: "current",
   },
   {
-    id: "math-core",
+    id: "phase-1-math-core-ml",
+    phase: 1,
     order: 2,
-    title: "Math you will actually use",
-    why: "You do not need a PhD — you need vectors, probability, and gradients to stop feeling fake.",
+    title: "Math and core ML",
+    when: "Winter break",
+    why: "You need vectors, gradients, and NumPy before models stop feeling fake.",
     focus: [
-      "Vectors, matrices, dot products",
-      "Probability, expectation, Bayes intuition",
-      "Derivatives & what a gradient means",
+      "Linear algebra: scalars, vectors, tensors, matrix ops, determinants/inverses, eigenvalues",
+      "Calculus: derivatives, partials, chain rule, gradient → enough for gradient descent",
+      "Libraries: NumPy first, then Pandas, then Matplotlib",
+      "Core ML: supervised vs unsupervised, linear & logistic regression (Andrew Ng Course 1)",
     ],
-    projectHint: "Implement linear regression from scratch with only NumPy.",
+    finishLine:
+      "Linear regression with gradient descent from scratch in NumPy — no scikit-learn.",
     status: "locked",
   },
   {
-    id: "data-workflow",
+    id: "phase-2-stats-classic-ml",
+    phase: 2,
     order: 3,
-    title: "Data workflow",
-    why: "Most ML time is cleaning, splitting, and evaluating — not model architecture.",
+    title: "Stats, data, and classic ML",
+    when: "Jan → Mar 2027",
+    why: "Internship-ready ML is mostly clean data, baselines, and honest metrics.",
     focus: [
-      "pandas + plotting habits",
-      "Train/val/test splits & leakage",
-      "Metrics: accuracy, precision, recall, RMSE",
+      "Probability & stats: basics, Bayes, distributions, descriptive & inferential stats",
+      "Data prep: CSV/JSON, cleaning, feature engineering, scaling, train/test splits",
+      "scikit-learn: KNN, trees/forests, SVM, gradient boosting, k-means/hierarchical, PCA",
+      "Evaluation: confusion matrix, precision/recall/F1, ROC-AUC, log loss, k-fold, ridge/lasso",
     ],
-    projectHint: "Pick a Kaggle/UCI dataset and write a one-page evaluation report.",
+    finishLine:
+      "Roblox churn model: game logs → FastAPI → scikit-learn model → measured change in playtime.",
     status: "locked",
   },
   {
-    id: "ml-basics",
+    id: "phase-3-deep-learning",
+    phase: 3,
     order: 4,
-    title: "Classic ML models",
-    why: "Baselines beat fancy nets when data is small. Interviewers still ask this.",
+    title: "Deep learning",
+    when: "Apr → Jun 2027",
+    why: "Neural nets after you can evaluate honestly — PyTorch only for now.",
     focus: [
-      "Logistic regression, trees, k-NN",
-      "Overfitting vs underfitting",
-      "Feature engineering intuition",
+      "NN basics: perceptrons/MLPs, activations, loss functions",
+      "Forward & backprop: build a tiny network by hand once",
+      "PyTorch (skip TensorFlow/Keras for now — research code uses PyTorch)",
+      "CNNs: convolution, padding, strides, pooling, image classification",
     ],
-    projectHint: "Beat a dumb baseline on a tabular dataset and explain why.",
+    finishLine:
+      "Image classifier trained in PyTorch with accuracy on a held-out test set.",
     status: "locked",
   },
   {
-    id: "deep-learning",
+    id: "phase-4-nlp-transformers",
+    phase: 4,
     order: 5,
-    title: "Deep learning with PyTorch",
-    why: "This is the modern toolkit — but only after you can evaluate honestly.",
+    title: "NLP and transformers",
+    when: "Summer → Fall 2027",
+    why: "Modern applied ML interviews and projects lean on pretrained transformers.",
     focus: [
-      "Tensors, autograd, training loops",
-      "CNNs / simple transformers intuition",
-      "Loss curves and debugging training",
+      "Text basics: tokenization, stemming/lemmatization, embeddings",
+      "Attention: attention, self-attention, multi-head attention",
+      "Transformers: fine-tune a small pretrained model on your own text",
     ],
-    projectHint: "Train an image or text classifier; log experiments and failures.",
-    status: "locked",
-  },
-  {
-    id: "systems-ds",
-    order: 6,
-    title: "CS fundamentals for interviews",
-    why: "Many ML roles still screen with DSA. Enough fluency > LeetCode mastery.",
-    focus: [
-      "Arrays, hash maps, two pointers",
-      "Trees/graphs basics",
-      "Big-O and explaining tradeoffs out loud",
-    ],
-    projectHint: "Do 3 problems/week and write a short post-mortem for each miss.",
-    status: "locked",
-  },
-  {
-    id: "portfolio",
-    order: 7,
-    title: "Portfolio that proves you",
-    why: "Beginner demos get ignored. One serious project beats ten tutorials.",
-    focus: [
-      "End-to-end problem with messy data",
-      "Clear README: goal, method, metrics, failures",
-      "Public code + short writeup",
-    ],
-    projectHint: "Ship one project you are slightly embarrassed to show — then improve it.",
+    finishLine:
+      "Small text project (classifier or search) built on a pretrained transformer.",
     status: "locked",
   },
 ];
@@ -102,157 +110,176 @@ export const PATH_MODULES: PathModule[] = [
 type SeedCard = { front: string; back: string; moduleId: string };
 
 const SEED_CARDS: SeedCard[] = [
-  // Python
+  // Phase 0
   {
-    moduleId: "python-fundamentals",
+    moduleId: "phase-0-python-leetcode",
     front: "What does `if __name__ == \"__main__\":` protect against?",
-    back: "It runs code only when the file is executed directly, not when imported as a module.",
+    back: "Runs that block only when the file is executed directly — not when imported as a module.",
   },
   {
-    moduleId: "python-fundamentals",
-    front: "List vs tuple — when do you prefer each?",
-    back: "Lists are mutable sequences for changing data. Tuples are immutable — use for fixed records, dict keys, or safer APIs.",
+    moduleId: "phase-0-python-leetcode",
+    front: "dict vs set — when do you reach for each in LeetCode?",
+    back: "dict for key→value maps / counts / indices. set for unique membership tests in average O(1).",
   },
   {
-    moduleId: "python-fundamentals",
-    front: "What is a virtual environment for?",
-    back: "Isolates project dependencies so packages for one project do not break another.",
+    moduleId: "phase-0-python-leetcode",
+    front: "What does `Counter` give you that a plain dict loop often does?",
+    back: "Fast frequency counts from an iterable, plus helpers like most_common().",
   },
   {
-    moduleId: "python-fundamentals",
-    front: "What does a stack trace’s bottom frame usually tell you?",
-    back: "Where your code (or the entry call) started the failing path — read bottom-up for your file, then the exception type at the top.",
+    moduleId: "phase-0-python-leetcode",
+    front: "Write the idea of `sorted(items, key=...)`.",
+    back: "Returns a new list ordered by the key function’s value for each item — original unchanged.",
   },
   {
-    moduleId: "python-fundamentals",
-    front: "Write the idea of a dict comprehension that maps words → lengths.",
-    back: "`{w: len(w) for w in words}` — builds a new dict in one expression.",
-  },
-  // Math
-  {
-    moduleId: "math-core",
-    front: "What is a dot product geometrically?",
-    back: "It measures how aligned two vectors are: a·b = |a||b|cosθ. Large positive = same direction.",
+    moduleId: "phase-0-python-leetcode",
+    front: "Two pointers pattern — when is it useful?",
+    back: "Sorted arrays/strings where left/right move based on a condition — often O(n) instead of nested loops.",
   },
   {
-    moduleId: "math-core",
-    front: "What does a gradient of a loss tell you?",
-    back: "The direction of steepest increase of the loss. Gradient descent steps opposite to reduce loss.",
+    moduleId: "phase-0-python-leetcode",
+    front: "Phase 0 finish line?",
+    back: "30 LeetCode problems in Python, each rewritten from memory the next day.",
   },
   {
-    moduleId: "math-core",
-    front: "In probability, what is P(A|B)?",
-    back: "The probability of A given that B happened — a conditional probability.",
+    moduleId: "phase-0-python-leetcode",
+    front: "How should you practice OOP in Phase 0?",
+    back: "One class-based problem a week (e.g. LRU Cache, Min Stack) — not a separate OOP course.",
+  },
+  // Phase 1
+  {
+    moduleId: "phase-1-math-core-ml",
+    front: "Dot product geometrically?",
+    back: "a·b = |a||b|cosθ — measures alignment; large positive means same direction.",
   },
   {
-    moduleId: "math-core",
-    front: "Why normalize / standardize features sometimes?",
-    back: "Features on different scales can dominate distance-based models and slow gradient methods.",
+    moduleId: "phase-1-math-core-ml",
+    front: "What does the gradient of a loss tell you?",
+    back: "Direction of steepest increase. Gradient descent steps opposite to reduce loss.",
   },
   {
-    moduleId: "math-core",
-    front: "Bias–variance tradeoff in one sentence?",
-    back: "Simpler models may underfit (high bias); overly flexible models may overfit (high variance).",
+    moduleId: "phase-1-math-core-ml",
+    front: "Chain rule in one line?",
+    back: "Derivative of a composition: dy/dx = dy/du · du/dx — how nested functions pass gradients.",
   },
-  // Data
   {
-    moduleId: "data-workflow",
+    moduleId: "phase-1-math-core-ml",
+    front: "Library order in Phase 1?",
+    back: "NumPy first, then Pandas, then Matplotlib.",
+  },
+  {
+    moduleId: "phase-1-math-core-ml",
+    front: "Supervised vs unsupervised learning?",
+    back: "Supervised uses labeled targets (predict y). Unsupervised finds structure without labels (clusters, PCA).",
+  },
+  {
+    moduleId: "phase-1-math-core-ml",
+    front: "Phase 1 finish line?",
+    back: "Linear regression + gradient descent from scratch in NumPy — no scikit-learn.",
+  },
+  // Phase 2
+  {
+    moduleId: "phase-2-stats-classic-ml",
+    front: "What is P(A|B)?",
+    back: "Probability of A given B happened — a conditional probability (Bayes uses this).",
+  },
+  {
+    moduleId: "phase-2-stats-classic-ml",
     front: "What is data leakage?",
-    back: "When info from outside the training setup (often test/future data) sneaks into training, making metrics look fake-good.",
+    back: "Test/future info sneaks into training so metrics look fake-good.",
   },
   {
-    moduleId: "data-workflow",
-    front: "When is accuracy a bad metric?",
-    back: "On imbalanced classes — a model that always predicts the majority can score high while being useless.",
-  },
-  {
-    moduleId: "data-workflow",
-    front: "Precision vs recall — quick definitions?",
+    moduleId: "phase-2-stats-classic-ml",
+    front: "Precision vs recall?",
     back: "Precision: of predicted positives, how many were right. Recall: of actual positives, how many you caught.",
   },
   {
-    moduleId: "data-workflow",
-    front: "Why hold out a test set?",
-    back: "To estimate real-world performance on data you never used for training or model selection.",
-  },
-  // Classic ML
-  {
-    moduleId: "ml-basics",
-    front: "What is a baseline model?",
-    back: "A simple reference (majority class, mean predictor, linear model) you must beat before claiming progress.",
+    moduleId: "phase-2-stats-classic-ml",
+    front: "When is accuracy a bad metric?",
+    back: "Imbalanced classes — always predicting the majority can score high while being useless.",
   },
   {
-    moduleId: "ml-basics",
-    front: "What does overfitting look like on curves?",
-    back: "Training metric keeps improving while validation metric stalls or gets worse.",
+    moduleId: "phase-2-stats-classic-ml",
+    front: "What does k-fold cross-validation do?",
+    back: "Splits data into k folds; trains k times holding each fold out once — stabler estimate of generalization.",
   },
   {
-    moduleId: "ml-basics",
-    front: "One strength of decision trees?",
-    back: "They handle nonlinear interactions and mixed feature types with little preprocessing — but can overfit alone.",
+    moduleId: "phase-2-stats-classic-ml",
+    front: "Ridge vs lasso in one line?",
+    back: "Both regularize weights; ridge (L2) shrinks, lasso (L1) can zero out features (sparsity).",
   },
   {
-    moduleId: "ml-basics",
-    front: "What is regularization trying to do?",
-    back: "Penalize complexity (e.g. large weights) so the model generalizes better to new data.",
+    moduleId: "phase-2-stats-classic-ml",
+    front: "Phase 2 finish line?",
+    back: "Roblox churn model: logs → FastAPI → scikit-learn → measured playtime change.",
   },
-  // DL
+  // Phase 3
   {
-    moduleId: "deep-learning",
-    front: "What does autograd compute for you?",
-    back: "Gradients of the loss w.r.t. parameters via reverse-mode differentiation — so you can update weights.",
+    moduleId: "phase-3-deep-learning",
+    front: "What does an activation function do?",
+    back: "Adds nonlinearity after a linear transform so stacked layers can learn complex functions.",
   },
   {
-    moduleId: "deep-learning",
+    moduleId: "phase-3-deep-learning",
+    front: "Forward vs back propagation?",
+    back: "Forward: compute predictions/loss. Backprop: send gradients backward to update weights.",
+  },
+  {
+    moduleId: "phase-3-deep-learning",
+    front: "Why pick PyTorch over TensorFlow/Keras in this plan?",
+    back: "Most research code uses PyTorch — skip TF/Keras for now to stay focused.",
+  },
+  {
+    moduleId: "phase-3-deep-learning",
+    front: "CNN: what do convolution + pooling buy you?",
+    back: "Local filters detect patterns; pooling downsamples / adds some translation robustness for images.",
+  },
+  {
+    moduleId: "phase-3-deep-learning",
     front: "Epoch vs batch vs step?",
-    back: "Epoch = one pass over the dataset. Batch = subset used for one update. Step = one optimizer update.",
+    back: "Epoch = full pass over data. Batch = subset for one update. Step = one optimizer update.",
   },
   {
-    moduleId: "deep-learning",
-    front: "Learning rate too high — what happens?",
-    back: "Loss can diverge or oscillate; training becomes unstable.",
+    moduleId: "phase-3-deep-learning",
+    front: "Phase 3 finish line?",
+    back: "PyTorch image classifier with accuracy reported on a held-out test set.",
+  },
+  // Phase 4
+  {
+    moduleId: "phase-4-nlp-transformers",
+    front: "What is tokenization?",
+    back: "Splitting text into model units (words/subwords/tokens) the network can embed.",
   },
   {
-    moduleId: "deep-learning",
-    front: "Why shuffle training data between epochs?",
-    back: "Reduces order bias so each batch is a fresher sample of the distribution.",
-  },
-  // Systems / DSA
-  {
-    moduleId: "systems-ds",
-    front: "Average time for hash map lookup?",
-    back: "O(1) average — great for counting, indexing, and two-sum style patterns.",
+    moduleId: "phase-4-nlp-transformers",
+    front: "What is an embedding?",
+    back: "A dense vector representing a token/word so similar meanings sit closer in space.",
   },
   {
-    moduleId: "systems-ds",
-    front: "What is the two-pointer technique good for?",
-    back: "Sorted arrays / strings problems where you move left/right pointers based on a condition — often O(n).",
+    moduleId: "phase-4-nlp-transformers",
+    front: "Self-attention in one sentence?",
+    back: "Each token builds a weighted mix of other tokens in the sequence — context without a fixed window.",
   },
   {
-    moduleId: "systems-ds",
-    front: "BFS vs DFS in one line?",
-    back: "BFS explores level by level (queues, shortest path in unweighted graphs). DFS goes deep first (stacks/recursion).",
+    moduleId: "phase-4-nlp-transformers",
+    front: "Why fine-tune a pretrained transformer instead of training from scratch?",
+    back: "Pretraining already learned language structure; fine-tuning adapts it to your task with far less data/compute.",
   },
   {
-    moduleId: "systems-ds",
-    front: "What does Big-O describe?",
-    back: "How runtime/memory grows as input size grows — worst-case asymptotic behavior, not wall-clock on one machine.",
+    moduleId: "phase-4-nlp-transformers",
+    front: "Phase 4 finish line?",
+    back: "Small text project (classifier or search) on a pretrained transformer.",
   },
-  // Portfolio
+  // Rules / meta cards
   {
-    moduleId: "portfolio",
-    front: "What makes a portfolio project credible?",
-    back: "A real question, messy data, a baseline, honest metrics, and a writeup of what failed — not just a notebook demo.",
-  },
-  {
-    moduleId: "portfolio",
-    front: "What should your README answer in 30 seconds?",
-    back: "Problem, approach, results (with numbers), and how to run it.",
+    moduleId: "phase-0-python-leetcode",
+    front: "How much ML time vs LeetCode?",
+    back: "About 1 hour a day on ML — on top of LeetCode, not instead of it.",
   },
   {
-    moduleId: "portfolio",
-    front: "Why document failures in a project?",
-    back: "It shows judgment. Employers trust people who can diagnose dead ends, not only showcase wins.",
+    moduleId: "phase-0-python-leetcode",
+    front: "When does the roadmap pause?",
+    back: "Exam weeks — finals and rent come first.",
   },
 ];
 
@@ -272,14 +299,14 @@ export function createSeedState(): AppState {
   }));
 
   return {
-    version: 1,
+    version: 2,
     cards,
     modules: PATH_MODULES.map((m) => ({ ...m })),
     logs: [],
     settings: {
       dailyGoal: 15,
       commitment:
-        "I study ML fundamentals daily so I become hireable — not just tutorial-complete.",
+        "Sophomore track: one phase at a time toward Summer 2027/2028 internships — code every concept, ship each finish line.",
       onboardingDone: false,
     },
     streak: 0,

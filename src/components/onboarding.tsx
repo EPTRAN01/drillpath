@@ -28,10 +28,11 @@ export function Onboarding() {
           Drillpath
         </p>
         <h1 className="mt-4 font-heading text-2xl leading-snug text-foreground sm:text-3xl">
-          Spaced repetition that keeps you pointed at ML — not random tutorials.
+          Spaced reps on your roadmap.sh ML path — one phase, one finish line.
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Review due cards daily, follow a CS → ML path, and check in so streaks
+          Sophomore track toward Summer 2027/2028 internships. Clear Needs
+          review cards daily, stay on the current phase, check in so streaks
           mean something.
         </p>
 

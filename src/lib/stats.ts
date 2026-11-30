@@ -144,7 +144,7 @@ export function directionTip(state: AppState): string {
     return `Needs review first: ${due} card${due === 1 ? "" : "s"} due. Hit your ${state.settings.dailyGoal}-card goal before new rabbit holes.`;
   }
   if (mod) {
-    return `Path focus — ${mod.title}: ${mod.projectHint}`;
+    return `Phase ${mod.phase} — ${mod.title} (${mod.when}). Finish line: ${mod.finishLine}`;
   }
-  return "Path complete on paper. Keep reviewing, then ship a portfolio project that scares you a little.";
+  return "Phases 0–4 done on paper. Keep reviewing; skip RNNs/GANs/RL until after internships.";
 }

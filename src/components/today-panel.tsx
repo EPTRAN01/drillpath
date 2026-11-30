@@ -97,9 +97,13 @@ export function TodayPanel() {
         {mod && (
           <div className="mt-4 rounded-xl bg-secondary/70 p-4">
             <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-              Current module
+              Phase {mod.phase} · {mod.when}
             </p>
             <p className="mt-1 font-medium">{mod.title}</p>
+            <p className="mt-2 text-sm text-foreground/90">
+              <span className="font-medium text-teal">Finish line: </span>
+              {mod.finishLine}
+            </p>
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
               {mod.focus.slice(0, 2).map((f) => (
                 <li key={f}>· {f}</li>

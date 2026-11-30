@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Drillpath — spaced repetition for ML",
   description:
-    "Stay on a CS → ML learning path with spaced repetition, daily goals, and honest accountability.",
+    "Spaced repetition for Ethan’s roadmap.sh ML path: one phase at a time, finish lines, daily goals, and accountability toward 2027/2028 internships.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
