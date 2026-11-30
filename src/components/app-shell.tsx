@@ -46,7 +46,7 @@ export function AppShell() {
             Drillpath
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            roadmap.sh ML · one phase · finish lines
+            NeetCode patterns · ML phases · finish lines
           </p>
         </div>
         {due > 0 && tab !== "today" && (

@@ -7,7 +7,7 @@ function id(prefix: string, n: number) {
 
 export const EFFICIENCY_RULES = [
   "One phase at a time. Finish its project before opening the next phase.",
-  "1 hour a day on ML, on top of LeetCode, not instead of it.",
+  "1 hour a day on ML, on top of NeetCode patterns, not instead of it.",
   "Code every concept. If you only watched it, it doesn’t count.",
   "Every phase ends with a project you can put on your resume or GitHub.",
   "Finals and rent come first. The roadmap pauses during exam weeks.",
@@ -21,21 +21,98 @@ export const LATER_OR_SKIP = [
   "Explainable AI",
 ] as const;
 
+/** NeetCode roadmap order — learn these data structure / algorithm patterns */
+export const NEETCODE_PATTERNS = [
+  {
+    name: "Arrays & Hashing",
+    cue: "dicts/sets for O(1) lookup, frequency maps, prefix ideas",
+  },
+  {
+    name: "Two Pointers",
+    cue: "left/right on sorted arrays or strings; shrink/expand by a condition",
+  },
+  {
+    name: "Sliding Window",
+    cue: "subarray/substring with a moving window; expand right, shrink left",
+  },
+  {
+    name: "Stack",
+    cue: "LIFO — matching, monotonic stack, next greater/smaller",
+  },
+  {
+    name: "Binary Search",
+    cue: "sorted search space; mid + decide which half still works",
+  },
+  {
+    name: "Linked List",
+    cue: "pointers, reverse, fast/slow, merge, dummy head",
+  },
+  {
+    name: "Trees",
+    cue: "DFS/BFS on binary trees; recursion on left/right",
+  },
+  {
+    name: "Tries",
+    cue: "prefix trees for word/prefix search",
+  },
+  {
+    name: "Heap / Priority Queue",
+    cue: "top-k, running medians, always grab min/max next",
+  },
+  {
+    name: "Backtracking",
+    cue: "build candidates, recurse, undo (permutations/subsets/paths)",
+  },
+  {
+    name: "Graphs",
+    cue: "BFS/DFS on adjacency lists; islands, shortest unweighted path",
+  },
+  {
+    name: "Advanced Graphs",
+    cue: "Dijkstra, topological sort, union-find when needed",
+  },
+  {
+    name: "1-D Dynamic Programming",
+    cue: "state over index/value; reuse smaller subproblems",
+  },
+  {
+    name: "2-D Dynamic Programming",
+    cue: "grid or two sequences (e.g. LCS, paths)",
+  },
+  {
+    name: "Greedy",
+    cue: "local best choice with a proof it works globally",
+  },
+  {
+    name: "Intervals",
+    cue: "sort by start/end; merge, overlap, meeting rooms",
+  },
+  {
+    name: "Math & Geometry",
+    cue: "number theory / grid geometry tricks that show up in interviews",
+  },
+  {
+    name: "Bit Manipulation",
+    cue: "XOR, masks, set/clear/test bits",
+  },
+] as const;
+
 export const PATH_MODULES: PathModule[] = [
   {
-    id: "phase-0-python-leetcode",
+    id: "phase-0-neetcode-patterns",
     phase: 0,
     order: 1,
-    title: "Python through LeetCode",
+    title: "NeetCode data structure patterns",
     when: "Now → end of finals",
-    why: "Learn Python by solving problems — not by watching a separate course. These are the tools every later phase needs.",
+    why: "Internship screens test patterns, not random Python trivia. Work NeetCode pattern-by-pattern until you can spot and code each one.",
     focus: [
-      "Basic syntax, variables, data types, conditionals, loops (NeetCode Arrays & Hashing + Two Pointers)",
-      "Data structures & built-ins: dict, set, Counter, enumerate, sorted(key=…), list comprehensions — write one down per problem",
-      "Functions, exceptions, OOP — one class-based problem a week (LRU Cache, Min Stack)",
+      "Go through NeetCode in pattern order (Arrays & Hashing → … → Bit Manipulation)",
+      "For every pattern: learn the template, solve problems in that bucket, rewrite one from memory next day",
+      "Python built-ins as tools inside patterns: dict, set, Counter, deque, heapq, list comps",
+      "Track coverage — don’t skip a pattern just because it’s uncomfortable",
     ],
     finishLine:
-      "30 LeetCode problems solved in Python, each rewritten from memory the next day.",
+      "Every NeetCode pattern covered: you can name the cue, code the core template from memory, and have solved problems in that category.",
     status: "current",
   },
   {
@@ -110,41 +187,101 @@ export const PATH_MODULES: PathModule[] = [
 type SeedCard = { front: string; back: string; moduleId: string };
 
 const SEED_CARDS: SeedCard[] = [
-  // Phase 0
+  // Phase 0 — NeetCode patterns
   {
-    moduleId: "phase-0-python-leetcode",
-    front: "What does `if __name__ == \"__main__\":` protect against?",
-    back: "Runs that block only when the file is executed directly — not when imported as a module.",
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Arrays & Hashing — what’s the core cue?",
+    back: "Use a dict/set for O(1) membership or frequency. Classic: Two Sum, anagrams, duplicates.",
   },
   {
-    moduleId: "phase-0-python-leetcode",
-    front: "dict vs set — when do you reach for each in LeetCode?",
-    back: "dict for key→value maps / counts / indices. set for unique membership tests in average O(1).",
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Two Pointers — when do you reach for it?",
+    back: "Sorted array/string; left and right move based on a condition (pair sum, palindrome, remove dups).",
   },
   {
-    moduleId: "phase-0-python-leetcode",
-    front: "What does `Counter` give you that a plain dict loop often does?",
-    back: "Fast frequency counts from an iterable, plus helpers like most_common().",
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Sliding Window — template idea?",
+    back: "Grow right to include; shrink left while the window breaks the constraint. Track best length/sum/count.",
   },
   {
-    moduleId: "phase-0-python-leetcode",
-    front: "Write the idea of `sorted(items, key=...)`.",
-    back: "Returns a new list ordered by the key function’s value for each item — original unchanged.",
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Stack pattern — what problems scream stack?",
+    back: "Matching brackets, undo/LIFO, monotonic stack for next greater/smaller element.",
   },
   {
-    moduleId: "phase-0-python-leetcode",
-    front: "Two pointers pattern — when is it useful?",
-    back: "Sorted arrays/strings where left/right move based on a condition — often O(n) instead of nested loops.",
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Binary Search — what must be true?",
+    back: "A sorted (or monotonic) search space. Compare mid, discard half that can’t contain the answer.",
   },
   {
-    moduleId: "phase-0-python-leetcode",
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Linked List — name three go-to moves.",
+    back: "Dummy head, reverse in-place, fast/slow pointers (cycle / middle), merge two lists.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Trees — DFS vs BFS when?",
+    back: "DFS/recursion for path/subtree properties. BFS (queue) for level-order / shortest depth.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Trie — what is it for?",
+    back: "Prefix tree: insert/search words and shared prefixes efficiently (autocomplete, word search II).",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Heap / Priority Queue — cue?",
+    back: "Repeatedly need the current min or max (top-k, merge k lists). In Python: heapq.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Backtracking — three steps?",
+    back: "Choose → explore (recurse) → undo. Used for subsets, permutations, combinations, constraint paths.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Graphs — BFS vs DFS?",
+    back: "BFS for shortest path in unweighted graphs / levels. DFS for connectivity, components, cycles, path existence.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Advanced Graphs — name two tools beyond BFS/DFS.",
+    back: "Dijkstra (weighted shortest path), topological sort (DAG order), union-find (components/merge).",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "1-D DP — how do you start?",
+    back: "Define dp[i] = answer for prefix/subproblem i; write recurrence + base cases; fill in order.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "2-D DP — typical shapes?",
+    back: "Grid paths, or two sequences (edit distance / LCS): dp[i][j] from smaller i/j.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Greedy — what must you believe?",
+    back: "A local best choice leads to a global optimum (often after sorting). Prove why swapping doesn’t help.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Intervals — first move almost always?",
+    back: "Sort by start (or end), then sweep: merge overlaps, count rooms, or pick non-overlapping.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
+    front: "Bit Manipulation — XOR trick intuition?",
+    back: "XOR cancels duplicates (a^a=0). Useful for single-number / bit flags and masks.",
+  },
+  {
+    moduleId: "phase-0-neetcode-patterns",
     front: "Phase 0 finish line?",
-    back: "30 LeetCode problems in Python, each rewritten from memory the next day.",
+    back: "Every NeetCode pattern covered: name the cue, code the template from memory, solved problems in that bucket.",
   },
   {
-    moduleId: "phase-0-python-leetcode",
-    front: "How should you practice OOP in Phase 0?",
-    back: "One class-based problem a week (e.g. LRU Cache, Min Stack) — not a separate OOP course.",
+    moduleId: "phase-0-neetcode-patterns",
+    front: "How should you study each NeetCode pattern?",
+    back: "Learn the template → grind that category → rewrite one problem from memory the next day. Don’t skip patterns.",
   },
   // Phase 1
   {
@@ -272,12 +409,12 @@ const SEED_CARDS: SeedCard[] = [
   },
   // Rules / meta cards
   {
-    moduleId: "phase-0-python-leetcode",
-    front: "How much ML time vs LeetCode?",
-    back: "About 1 hour a day on ML — on top of LeetCode, not instead of it.",
+    moduleId: "phase-0-neetcode-patterns",
+    front: "How much ML time vs NeetCode?",
+    back: "About 1 hour a day on ML — on top of NeetCode patterns, not instead of it.",
   },
   {
-    moduleId: "phase-0-python-leetcode",
+    moduleId: "phase-0-neetcode-patterns",
     front: "When does the roadmap pause?",
     back: "Exam weeks — finals and rent come first.",
   },
@@ -299,14 +436,14 @@ export function createSeedState(): AppState {
   }));
 
   return {
-    version: 2,
+    version: 3,
     cards,
     modules: PATH_MODULES.map((m) => ({ ...m })),
     logs: [],
     settings: {
       dailyGoal: 15,
       commitment:
-        "Sophomore track: one phase at a time toward Summer 2027/2028 internships — code every concept, ship each finish line.",
+        "Sophomore track: NeetCode patterns + one ML phase at a time toward Summer 2027/2028 internships — ship each finish line.",
       onboardingDone: false,
     },
     streak: 0,

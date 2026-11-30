@@ -1,8 +1,8 @@
 import { createSeedState } from "./seed";
 import type { AppState } from "./types";
 
-const KEY = "drillpath-state-v2";
-const LEGACY_KEYS = ["drillpath-state-v1"];
+const KEY = "drillpath-state-v3";
+const LEGACY_KEYS = ["drillpath-state-v1", "drillpath-state-v2"];
 
 export function loadState(): AppState {
   if (typeof window === "undefined") return createSeedState();
@@ -15,7 +15,11 @@ export function loadState(): AppState {
       return createSeedState();
     }
     const parsed = JSON.parse(raw) as AppState;
-    if (parsed?.version !== 2 || !Array.isArray(parsed.cards) || !Array.isArray(parsed.modules)) {
+    if (
+      parsed?.version !== 3 ||
+      !Array.isArray(parsed.cards) ||
+      !Array.isArray(parsed.modules)
+    ) {
       return createSeedState();
     }
     return parsed;

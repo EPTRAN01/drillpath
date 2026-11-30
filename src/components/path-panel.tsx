@@ -3,7 +3,7 @@
 import { Check, Lock, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EFFICIENCY_RULES, LATER_OR_SKIP } from "@/lib/seed";
+import { EFFICIENCY_RULES, LATER_OR_SKIP, NEETCODE_PATTERNS } from "@/lib/seed";
 import { useStore } from "@/lib/store";
 import { moduleProgress } from "@/lib/stats";
 
@@ -56,6 +56,30 @@ export function PathPanel() {
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground/90">
           {EFFICIENCY_RULES.map((rule) => (
             <li key={rule}>{rule}</li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="animate-rise rounded-2xl border border-teal/30 bg-card/80 p-5 backdrop-blur-sm">
+        <h3 className="font-heading text-xl text-ink">
+          NeetCode patterns (Phase 0)
+        </h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Work these in order. Learn the cue, grind that bucket, rewrite from
+          memory next day.
+        </p>
+        <ol className="mt-4 space-y-2.5">
+          {NEETCODE_PATTERNS.map((p, i) => (
+            <li
+              key={p.name}
+              className="flex gap-3 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm"
+            >
+              <span className="w-6 shrink-0 font-medium text-teal">{i + 1}</span>
+              <div className="min-w-0">
+                <p className="font-medium text-ink">{p.name}</p>
+                <p className="text-muted-foreground">{p.cue}</p>
+              </div>
+            </li>
           ))}
         </ol>
       </section>

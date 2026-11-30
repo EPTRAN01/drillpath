@@ -31,8 +31,8 @@ export function Onboarding() {
           Spaced reps on your roadmap.sh ML path — one phase, one finish line.
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Sophomore track toward Summer 2027/2028 internships. Clear Needs
-          review cards daily, stay on the current phase, check in so streaks
+          Phase 0 is NeetCode data structure patterns. Clear Needs review
+          cards daily, finish one phase before the next, check in so streaks
           mean something.
         </p>
 

@@ -39,7 +39,7 @@ const StoreContext = createContext<Store | null>(null);
 
 function emptyState(): AppState {
   return {
-    version: 2,
+    version: 3,
     cards: [],
     modules: [],
     logs: [],

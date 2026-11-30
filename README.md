@@ -16,7 +16,7 @@ Progress is saved in **browser localStorage** (no account). Updating to this roa
 
 | Phase | When | Focus | Done when |
 | --- | --- | --- | --- |
-| 0 | Now → end of finals | Python via LeetCode | 30 problems in Python |
+| 0 | Now → end of finals | NeetCode data structure patterns | Every pattern: cue + template from memory |
 | 1 | Winter break | Math, NumPy, regression | Linear regression from scratch |
 | 2 | Jan–Mar 2027 | Stats, data, sklearn | Roblox churn model shipped |
 | 3 | Apr–Jun 2027 | Neural nets + PyTorch | Image classifier |

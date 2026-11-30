@@ -50,7 +50,7 @@ export type AppSettings = {
 };
 
 export type AppState = {
-  version: 2;
+  version: 3;
   cards: Card[];
   modules: PathModule[];
   logs: DailyLog[];
