@@ -35,7 +35,7 @@ export function PathPanel() {
       {ongoing.map((mod) => (
         <section
           key={mod.id}
-          className="animate-rise rounded-2xl border border-amber/40 bg-amber/10 p-5 backdrop-blur-sm"
+          className="animate-rise rounded-2xl border border-teal/20 bg-gradient-to-br from-white to-leaf/25 p-5 shadow-[0_8px_28px_oklch(0.7_0.06_145/0.12)] backdrop-blur-sm"
         >
           <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
             Ongoing · {mod.when}
@@ -72,7 +72,7 @@ export function PathPanel() {
               <tr
                 key={m.id}
                 className={`border-b border-border/40 last:border-0 ${
-                  m.status === "current" ? "bg-amber/15" : ""
+                  m.status === "current" ? "bg-leaf/20" : ""
                 }`}
               >
                 <td className="px-3 py-2.5 font-medium text-ink">{m.phase}</td>
@@ -170,7 +170,7 @@ export function PathPanel() {
                     done
                       ? "bg-teal text-teal-foreground"
                       : current
-                        ? "bg-amber text-amber-foreground"
+                        ? "bg-leaf text-ink"
                         : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -188,7 +188,7 @@ export function PathPanel() {
                       Phase {mod.phase}: {mod.title}
                     </h3>
                     {current && (
-                      <Badge className="bg-amber/80 text-amber-foreground">
+                      <Badge className="bg-teal text-teal-foreground">
                         Now
                       </Badge>
                     )}
@@ -217,7 +217,7 @@ export function PathPanel() {
                     </p>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2 pl-11 text-xs">
-                    <span className="rounded-md bg-amber/30 px-1.5 py-0.5 text-amber-foreground">
+                    <span className="rounded-md bg-leaf/40 px-1.5 py-0.5 text-ink">
                       Needs review {prog.needs_review}
                     </span>
                     <span className="rounded-md bg-teal/20 px-1.5 py-0.5 text-ink">

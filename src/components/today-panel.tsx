@@ -41,8 +41,8 @@ export function TodayPanel() {
 
   return (
     <div className="space-y-6">
-      <section className="animate-rise rounded-2xl border border-amber/40 bg-amber/10 p-5 backdrop-blur-sm sm:p-6">
-        <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
+      <section className="animate-rise rounded-2xl border border-teal/20 bg-gradient-to-br from-white via-white to-leaf/30 p-5 shadow-[0_10px_36px_oklch(0.7_0.06_145/0.14)] backdrop-blur-sm sm:p-6">
+        <p className="text-xs uppercase tracking-[0.12em] text-teal">
           Senior craft · tip of the day
         </p>
         <h2 className="mt-2 font-heading text-xl text-ink sm:text-2xl">
@@ -53,7 +53,7 @@ export function TodayPanel() {
         </p>
         <p className="mt-3 text-xs text-muted-foreground">— {craftTip.source}</p>
         <Button
-          className="mt-4 bg-teal text-teal-foreground hover:bg-teal/90"
+          className="mt-4 bg-teal text-teal-foreground shadow-[0_6px_20px_oklch(0.62_0.14_145/0.3)] transition-transform hover:scale-[1.02] hover:bg-teal/90"
           disabled={craftLogged}
           onClick={() => {
             addProgressItem({
@@ -109,7 +109,7 @@ export function TodayPanel() {
         />
       </section>
 
-      <section className="animate-rise rounded-2xl border border-border/80 bg-card/80 p-5 backdrop-blur-sm sm:p-6" style={{ animationDelay: "60ms" }}>
+      <section className="animate-rise rounded-2xl border border-teal/15 bg-white/80 p-5 shadow-[0_8px_28px_oklch(0.7_0.06_145/0.12)] backdrop-blur-sm sm:p-6" style={{ animationDelay: "60ms" }}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-heading text-2xl text-ink">Needs review</h2>
@@ -119,7 +119,7 @@ export function TodayPanel() {
           </div>
           <Button
             size="lg"
-            className="h-11 bg-teal text-teal-foreground hover:bg-teal/90"
+            className="h-11 bg-teal text-teal-foreground shadow-[0_6px_20px_oklch(0.62_0.14_145/0.3)] transition-transform hover:scale-[1.02] hover:bg-teal/90"
             onClick={() => setReviewing(true)}
             disabled={due === 0}
           >
@@ -135,7 +135,7 @@ export function TodayPanel() {
         </div>
       </section>
 
-      <section className="animate-rise rounded-2xl border border-border/80 bg-card/80 p-5 backdrop-blur-sm sm:p-6" style={{ animationDelay: "120ms" }}>
+      <section className="animate-rise rounded-2xl border border-teal/15 bg-white/80 p-5 shadow-[0_8px_28px_oklch(0.7_0.06_145/0.12)] backdrop-blur-sm sm:p-6" style={{ animationDelay: "120ms" }}>
         <h2 className="font-heading text-xl text-ink">Right direction</h2>
         <p className="mt-2 text-sm leading-relaxed text-foreground/90">{tip}</p>
         {mod && (
@@ -159,7 +159,7 @@ export function TodayPanel() {
 
       <ConsistencyHeatmap state={state} />
 
-      <section className="animate-rise rounded-2xl border border-border/80 bg-card/80 p-5 backdrop-blur-sm sm:p-6" style={{ animationDelay: "180ms" }}>
+      <section className="animate-rise rounded-2xl border border-teal/15 bg-white/80 p-5 shadow-[0_8px_28px_oklch(0.7_0.06_145/0.12)] backdrop-blur-sm sm:p-6" style={{ animationDelay: "180ms" }}>
         <h2 className="font-heading text-xl text-ink">Accountability</h2>
         <p className="mt-1 text-sm italic text-muted-foreground">
           “{state.settings.commitment}”
@@ -182,7 +182,7 @@ export function TodayPanel() {
           />
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <Button
-              className="bg-teal text-teal-foreground hover:bg-teal/90"
+              className="bg-teal text-teal-foreground shadow-[0_6px_18px_oklch(0.62_0.14_145/0.28)] transition-transform hover:scale-[1.02] hover:bg-teal/90"
               onClick={() => checkIn(note)}
             >
               {repDone && !log.minimumRep
@@ -220,7 +220,7 @@ function Stat({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-border/80 bg-card/80 p-4 backdrop-blur-sm ${
+      className={`rounded-2xl border border-teal/15 bg-white/80 p-4 shadow-[0_6px_20px_oklch(0.7_0.05_145/0.1)] backdrop-blur-sm transition-transform hover:-translate-y-0.5 ${
         pulse ? "animate-pulse-soft" : ""
       }`}
     >

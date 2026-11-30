@@ -11,17 +11,17 @@ const META: Record<
   needs_review: {
     icon: <RotateCcw className="size-4" />,
     blurb: "Due now — do these first",
-    className: "border-amber/50 bg-amber/15",
+    className: "border-leaf/60 bg-leaf/25",
   },
   learning: {
     icon: <BookOpen className="size-4" />,
     blurb: "In progress — not settled yet",
-    className: "border-teal/40 bg-teal/10",
+    className: "border-teal/35 bg-teal/10",
   },
   completed: {
     icon: <CheckCircle2 className="size-4" />,
     blurb: "Settled for now — waiting on schedule",
-    className: "border-border bg-card/70",
+    className: "border-teal/15 bg-white/80",
   },
 };
 

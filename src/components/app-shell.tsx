@@ -29,8 +29,9 @@ export function AppShell() {
 
   if (!ready) {
     return (
-      <div className="flex min-h-dvh items-center justify-center text-muted-foreground">
-        Loading your saved progress…
+      <div className="relative flex min-h-dvh items-center justify-center overflow-hidden text-muted-foreground">
+        <div className="absolute size-40 rounded-full bg-leaf/30 blur-3xl animate-float" />
+        <p className="relative animate-pulse-soft">Loading your saved progress…</p>
       </div>
     );
   }
@@ -41,12 +42,20 @@ export function AppShell() {
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-4 pb-28 pt-6 sm:px-6 sm:pt-8">
-      <div className="pointer-events-none absolute inset-0 grain opacity-[0.05]" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-16 top-10 size-48 rounded-full bg-leaf/35 blur-3xl animate-float"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-10 top-40 size-56 rounded-full bg-teal/20 blur-3xl animate-float-alt"
+      />
+      <div className="pointer-events-none absolute inset-0 grain opacity-[0.04]" />
 
-      <header className="relative mb-6 flex items-end justify-between gap-4">
+      <header className="relative mb-6 flex items-end justify-between gap-4 animate-rise">
         <div>
-          <p className="font-heading text-3xl tracking-tight text-ink sm:text-4xl">
-            Drillpath
+          <p className="font-heading text-3xl tracking-tight text-ink brand-glow sm:text-4xl">
+            Drill<span className="text-teal">path</span>
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             Polymath organizer · ML path · spaced reps
@@ -56,13 +65,13 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setTab("settings")}
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
+            className={`rounded-full px-3 py-1 text-xs font-medium transition-transform hover:scale-105 ${
               syncStatus === "saved"
                 ? "bg-teal/20 text-ink"
                 : syncStatus === "saving" || syncStatus === "loading"
                   ? "bg-secondary text-muted-foreground"
                   : syncStatus === "offline"
-                    ? "bg-amber/30 text-amber-foreground"
+                    ? "bg-amber/50 text-amber-foreground"
                     : "bg-destructive/15 text-destructive"
             }`}
             title="Save status"
@@ -81,7 +90,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setTab("organize")}
-              className="rounded-full bg-teal/20 px-3 py-1 text-xs font-medium text-ink"
+              className="rounded-full bg-teal/20 px-3 py-1 text-xs font-medium text-ink transition-transform hover:scale-105"
             >
               {solved} logged
             </button>
@@ -90,7 +99,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setTab("today")}
-              className="rounded-full bg-amber px-3 py-1 text-xs font-medium text-amber-foreground"
+              className="rounded-full bg-amber px-3 py-1 text-xs font-medium text-amber-foreground transition-transform hover:scale-105"
             >
               {due} due
             </button>
@@ -98,7 +107,7 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="relative flex-1">
+      <main key={tab} className="relative flex-1 animate-rise">
         {tab === "today" && <TodayPanel />}
         {tab === "path" && <PathPanel />}
         {tab === "organize" && <OrganizerPanel />}
@@ -106,7 +115,7 @@ export function AppShell() {
         {tab === "settings" && <SettingsPanel />}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card/90 backdrop-blur-md">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-white/85 backdrop-blur-md">
         <div className="mx-auto grid max-w-3xl grid-cols-5 gap-0.5 px-1 py-2 sm:gap-1 sm:px-4">
           {TABS.map((t) => {
             const active = tab === t.id;
@@ -115,13 +124,13 @@ export function AppShell() {
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] transition sm:text-xs ${
+                className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] transition-all sm:text-xs ${
                   active
-                    ? "bg-teal/15 text-ink"
-                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+                    ? "bg-teal/15 text-ink shadow-[0_0_0_1px_oklch(0.75_0.1_145/0.35)] animate-tab-pop"
+                    : "text-muted-foreground hover:bg-mist hover:text-foreground"
                 }`}
               >
-                {t.icon}
+                <span className={active ? "animate-leaf" : undefined}>{t.icon}</span>
                 <span className="font-medium">{t.label}</span>
               </button>
             );

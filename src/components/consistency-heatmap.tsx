@@ -13,10 +13,11 @@ const WEEKDAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"] as const;
 export function ConsistencyHeatmap({ state }: { state: AppState }) {
   const week = weekConsistency(state);
   const { days } = consistencyHeatmap(state, 13);
+  let cellIndex = 0;
 
   return (
     <section
-      className="animate-rise rounded-2xl border border-border/80 bg-card/80 p-5 backdrop-blur-sm sm:p-6"
+      className="animate-rise rounded-2xl border border-teal/15 bg-white/80 p-5 shadow-[0_8px_30px_oklch(0.7_0.06_145/0.12)] backdrop-blur-sm sm:p-6"
       style={{ animationDelay: "150ms" }}
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -27,7 +28,7 @@ export function ConsistencyHeatmap({ state }: { state: AppState }) {
           </p>
         </div>
         <div className="text-right">
-          <p className="font-heading text-3xl text-ink">
+          <p className="font-heading text-3xl text-teal animate-pulse-soft">
             {week.done}
             <span className="text-lg text-muted-foreground">/{week.total}</span>
           </p>
@@ -59,6 +60,8 @@ export function ConsistencyHeatmap({ state }: { state: AppState }) {
                 />
               );
             }
+            const delay = Math.min(cellIndex, 40) * 18;
+            cellIndex += 1;
             const title = day.done
               ? `${formatShortDate(day.date)} · rep done${
                   day.minimumRep ? " (10-min minimum)" : ""
@@ -72,13 +75,14 @@ export function ConsistencyHeatmap({ state }: { state: AppState }) {
               <div
                 key={day.date}
                 title={title}
-                className={`size-3.5 rounded-[3px] ${
+                className={`size-3.5 rounded-[3px] transition-transform hover:scale-125 animate-heat-pop ${
                   day.done
                     ? day.minimumRep
-                      ? "bg-teal/55"
+                      ? "bg-leaf"
                       : "bg-teal"
-                    : "bg-muted"
+                    : "bg-mist"
                 }`}
+                style={{ animationDelay: `${delay}ms` }}
               />
             );
           })}
@@ -87,10 +91,10 @@ export function ConsistencyHeatmap({ state }: { state: AppState }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-3 rounded-[3px] bg-muted" /> Missed
+          <span className="size-3 rounded-[3px] bg-mist" /> Missed
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-3 rounded-[3px] bg-teal/55" /> 10-min min
+          <span className="size-3 rounded-[3px] bg-leaf" /> 10-min min
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-3 rounded-[3px] bg-teal" /> Rep done
@@ -98,18 +102,19 @@ export function ConsistencyHeatmap({ state }: { state: AppState }) {
       </div>
 
       <div className="mt-4 grid grid-cols-7 gap-1.5">
-        {week.days.map((day) => {
+        {week.days.map((day, i) => {
           const done = isRepDone(day);
           return (
             <div
               key={day.date}
-              className={`rounded-lg px-1 py-2 text-center ${
+              className={`rounded-lg px-1 py-2 text-center transition-transform hover:-translate-y-0.5 animate-rise ${
                 done
                   ? day.minimumRep
-                    ? "bg-teal/30 text-ink"
-                    : "bg-teal text-teal-foreground"
-                  : "bg-muted text-muted-foreground"
+                    ? "bg-leaf/40 text-ink"
+                    : "bg-teal text-teal-foreground shadow-[0_4px_14px_oklch(0.62_0.14_145/0.3)]"
+                  : "bg-mist text-muted-foreground"
               }`}
+              style={{ animationDelay: `${200 + i * 40}ms` }}
               title={
                 done
                   ? day.minimumRep
