@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { HubAtmosphere } from "@/components/hub-atmosphere";
 import { useStore } from "@/lib/store";
 
 export function Onboarding() {
@@ -22,59 +24,62 @@ export function Onboarding() {
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-20 top-16 size-64 rounded-full bg-leaf/40 blur-3xl animate-float"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 bottom-20 size-72 rounded-full bg-teal/25 blur-3xl animate-float-alt"
-      />
-      <div className="pointer-events-none absolute inset-0 grain opacity-[0.05]" />
+      <HubAtmosphere dense />
       <div className="animate-rise relative w-full max-w-lg">
-        <p className="font-heading text-4xl tracking-tight text-ink brand-glow sm:text-5xl">
+        <div className="relative mx-auto mb-6 flex size-28 items-center justify-center">
+          <div className="absolute inset-0 hub-ring animate-ring" />
+          <div className="absolute inset-4 hub-ring animate-ring" style={{ animationDelay: "1s" }} />
+          <div className="relative flex size-14 items-center justify-center rounded-full bg-white/75 mana-edge backdrop-blur-sm">
+            <Sparkles className="size-6 text-teal animate-leaf" />
+          </div>
+        </div>
+
+        <p className="text-center text-[11px] uppercase tracking-[0.24em] text-teal/80 animate-rune">
+          Enter the hub
+        </p>
+        <p className="mt-2 text-center font-heading text-5xl font-semibold tracking-tight text-ink brand-glow sm:text-6xl">
           Drill<span className="text-teal">path</span>
         </p>
-        <h1 className="mt-4 font-heading text-2xl leading-snug text-foreground sm:text-3xl">
-          Spaced reps on your roadmap.sh ML path — one phase, one finish line.
+        <h1 className="mt-4 text-center font-heading text-2xl leading-snug text-foreground/90 sm:text-3xl">
+          An emerald chamber for spaced mastery — one phase, one finish line.
         </h1>
-        <p className="mt-3 text-muted-foreground">
-          Log NeetCode, ML, piano, or anything else — the organizer files it.
-          Clear Needs review cards daily; one ML phase at a time.
+        <p className="mx-auto mt-3 max-w-md text-center text-muted-foreground">
+          Log NeetCode, ML, piano, and craft. Clear due cards. Keep the daily
+          rep sacred — even the ten-minute minimum counts.
         </p>
 
-        <div className="mt-8 space-y-5 rounded-2xl border border-teal/20 bg-white/85 p-5 shadow-[0_12px_40px_oklch(0.7_0.08_145/0.18)] backdrop-blur-sm sm:p-6">
+        <div className="tome-panel mt-8 space-y-5 rounded-2xl p-5 sm:p-6">
           <label className="block space-y-2">
-            <span className="text-sm font-medium">Daily review goal</span>
+            <span className="text-sm font-medium tracking-wide">Daily review goal</span>
             <Input
               type="number"
               min={5}
               max={50}
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
-              className="h-10 border-teal/20 bg-white"
+              className="h-10 border-teal/25 bg-white/90"
             />
             <span className="text-xs text-muted-foreground">
-              Start around 10–15. Consistency beats heroic days.
+              Start around 10–15. Consistency is the real spell.
             </span>
           </label>
 
           <label className="block space-y-2">
-            <span className="text-sm font-medium">Your commitment</span>
+            <span className="text-sm font-medium tracking-wide">Your commitment</span>
             <Textarea
               value={commitment}
               onChange={(e) => setCommitment(e.target.value)}
               rows={3}
-              className="resize-none border-teal/20 bg-white"
+              className="resize-none border-teal/25 bg-white/90"
             />
           </label>
 
           <Button
             size="lg"
-            className="h-11 w-full bg-teal text-teal-foreground shadow-[0_8px_24px_oklch(0.62_0.14_145/0.35)] transition-transform hover:scale-[1.02] hover:bg-teal/90"
+            className="h-11 w-full bg-teal text-teal-foreground mana-edge transition-transform hover:scale-[1.02] hover:bg-teal/90"
             onClick={finish}
           >
-            Start today’s path
+            Open today’s chamber
           </Button>
         </div>
       </div>

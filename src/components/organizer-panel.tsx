@@ -76,7 +76,10 @@ export function OrganizerPanel() {
   return (
     <div className="space-y-6">
       <div className="animate-rise">
-        <h2 className="font-heading text-2xl text-ink">Auto organizer</h2>
+        <p className="text-[11px] uppercase tracking-[0.2em] text-teal/80 animate-rune">
+          Codex
+        </p>
+        <h2 className="mt-1 font-heading text-3xl font-semibold text-ink">Auto organizer</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Log anything you finish — NeetCode, ML concepts, piano, or a custom
           craft. We file it under a track and category; you can fix the filing.

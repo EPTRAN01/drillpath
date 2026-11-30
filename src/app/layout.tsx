@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist_Mono, Outfit } from "next/font/google";
+import { Cormorant_Garamond, Figtree, Geist_Mono } from "next/font/google";
 import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
-  axes: ["SOFT", "WONK", "opsz"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
 });
 
@@ -20,16 +20,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Drillpath — spaced repetition for ML",
+  title: "Drillpath — magical study hub",
   description:
-    "Spaced repetition for Ethan’s roadmap.sh ML path: one phase at a time, finish lines, daily goals, and accountability toward 2027/2028 internships.",
+    "An emerald study hub for spaced repetition, NeetCode, ML phases, and polymath crafts — calm, rigorous, and intentional.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${outfit.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${cormorant.variable} ${figtree.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <StoreProvider>{children}</StoreProvider>

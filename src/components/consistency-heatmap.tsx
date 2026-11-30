@@ -17,18 +17,18 @@ export function ConsistencyHeatmap({ state }: { state: AppState }) {
 
   return (
     <section
-      className="animate-rise rounded-2xl border border-teal/15 bg-white/80 p-5 shadow-[0_8px_30px_oklch(0.7_0.06_145/0.12)] backdrop-blur-sm sm:p-6"
+      className="tome-panel animate-rise rounded-2xl p-5 sm:p-6"
       style={{ animationDelay: "150ms" }}
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl text-ink">Consistency</h2>
+          <h2 className="font-heading text-xl font-semibold text-ink">Consistency</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Days you completed the daily rep — including 10-minute minimum days.
+            Days the daily rep was kept — including 10-minute minimum days.
           </p>
         </div>
         <div className="text-right">
-          <p className="font-heading text-3xl text-teal animate-pulse-soft">
+          <p className="font-heading text-4xl font-semibold text-teal animate-pulse-soft">
             {week.done}
             <span className="text-lg text-muted-foreground">/{week.total}</span>
           </p>
@@ -78,8 +78,8 @@ export function ConsistencyHeatmap({ state }: { state: AppState }) {
                 className={`size-3.5 rounded-[3px] transition-transform hover:scale-125 animate-heat-pop ${
                   day.done
                     ? day.minimumRep
-                      ? "bg-leaf"
-                      : "bg-teal"
+                      ? "bg-leaf shadow-[0_0_8px_oklch(0.78_0.12_148/0.45)]"
+                      : "bg-teal shadow-[0_0_8px_oklch(0.48_0.13_155/0.4)]"
                     : "bg-mist"
                 }`}
                 style={{ animationDelay: `${delay}ms` }}

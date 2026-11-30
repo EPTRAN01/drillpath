@@ -25,7 +25,10 @@ export function PathPanel() {
   return (
     <div className="space-y-6">
       <div className="animate-rise">
-        <h2 className="font-heading text-2xl text-ink">The whole path</h2>
+        <p className="text-[11px] uppercase tracking-[0.2em] text-teal/80 animate-rune">
+          The curriculum
+        </p>
+        <h2 className="mt-1 font-heading text-3xl font-semibold text-ink">The whole path</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Summer 2027 internship goal (SWE / AI-ML / PM): one ML phase at a
           time, daily NeetCode, inventory project, piano craft in parallel.
@@ -35,7 +38,7 @@ export function PathPanel() {
       {ongoing.map((mod) => (
         <section
           key={mod.id}
-          className="animate-rise rounded-2xl border border-teal/20 bg-gradient-to-br from-white to-leaf/25 p-5 shadow-[0_8px_28px_oklch(0.7_0.06_145/0.12)] backdrop-blur-sm"
+          className="tome-panel animate-rise rounded-2xl p-5"
         >
           <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
             Ongoing · {mod.when}
