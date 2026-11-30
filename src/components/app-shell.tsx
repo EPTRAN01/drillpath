@@ -1,22 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, Map, Layers, Settings2, Shapes } from "lucide-react";
+import { BookOpen, Map, Layers, Settings2, Sparkles } from "lucide-react";
 import { Onboarding } from "@/components/onboarding";
 import { TodayPanel } from "@/components/today-panel";
 import { PathPanel } from "@/components/path-panel";
-import { PatternsPanel } from "@/components/patterns-panel";
+import { OrganizerPanel } from "@/components/organizer-panel";
 import { DecksPanel } from "@/components/decks-panel";
 import { SettingsPanel } from "@/components/settings-panel";
 import { useStore } from "@/lib/store";
 import { dueCount } from "@/lib/stats";
 
-type Tab = "today" | "path" | "patterns" | "cards" | "settings";
+type Tab = "today" | "path" | "organize" | "cards" | "settings";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "today", label: "Today", icon: <BookOpen className="size-4" /> },
   { id: "path", label: "Path", icon: <Map className="size-4" /> },
-  { id: "patterns", label: "Patterns", icon: <Shapes className="size-4" /> },
+  { id: "organize", label: "Organize", icon: <Sparkles className="size-4" /> },
   { id: "cards", label: "Cards", icon: <Layers className="size-4" /> },
   { id: "settings", label: "Settings", icon: <Settings2 className="size-4" /> },
 ];
@@ -25,7 +25,7 @@ export function AppShell() {
   const { ready, state } = useStore();
   const [tab, setTab] = useState<Tab>("today");
   const due = dueCount(state);
-  const solved = state.solvedProblems?.length ?? 0;
+  const solved = state.progressItems?.length ?? 0;
 
   if (!ready) {
     return (
@@ -49,17 +49,17 @@ export function AppShell() {
             Drillpath
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            NeetCode patterns · ML phases · finish lines
+            Polymath organizer · ML path · spaced reps
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {solved > 0 && tab !== "patterns" && (
+          {solved > 0 && tab !== "organize" && (
             <button
               type="button"
-              onClick={() => setTab("patterns")}
+              onClick={() => setTab("organize")}
               className="rounded-full bg-teal/20 px-3 py-1 text-xs font-medium text-ink"
             >
-              {solved} solved
+              {solved} logged
             </button>
           )}
           {due > 0 && tab !== "today" && (
@@ -77,7 +77,7 @@ export function AppShell() {
       <main className="relative flex-1">
         {tab === "today" && <TodayPanel />}
         {tab === "path" && <PathPanel />}
-        {tab === "patterns" && <PatternsPanel />}
+        {tab === "organize" && <OrganizerPanel />}
         {tab === "cards" && <DecksPanel />}
         {tab === "settings" && <SettingsPanel />}
       </main>

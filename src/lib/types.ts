@@ -49,22 +49,42 @@ export type AppSettings = {
   onboardingDone: boolean;
 };
 
-/** A NeetCode / LeetCode problem you finished */
+/** @deprecated migrated into ProgressItem — kept for reading old saves */
 export type SolvedProblem = {
   id: string;
   title: string;
   pattern: string;
   completedAt: string;
-  /** Whether pattern was auto-detected or picked by you */
   patternSource: "auto" | "manual";
 };
 
+/** A learning track (NeetCode, Piano, custom, …) */
+export type Track = {
+  id: string;
+  name: string;
+  /** Short label for auto-org hints */
+  blurb: string;
+  categories: string[];
+  builtin: boolean;
+};
+
+/** Anything you finished — problem, concept, practice piece, etc. */
+export type ProgressItem = {
+  id: string;
+  title: string;
+  trackId: string;
+  category: string;
+  completedAt: string;
+  source: "auto" | "manual";
+};
+
 export type AppState = {
-  version: 4;
+  version: 5;
   cards: Card[];
   modules: PathModule[];
   logs: DailyLog[];
-  solvedProblems: SolvedProblem[];
+  tracks: Track[];
+  progressItems: ProgressItem[];
   settings: AppSettings;
   streak: number;
   longestStreak: number;

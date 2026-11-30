@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { todayKey } from "./dates";
+import { defaultTracks } from "./organizer";
 import { createSeedState } from "./seed";
 import { reviewCard } from "./sm2";
 import { clearState, loadState, saveState } from "./storage";
@@ -19,8 +20,9 @@ import type {
   Card,
   ModuleStatus,
   PathModule,
+  ProgressItem,
   Rating,
-  SolvedProblem,
+  Track,
 } from "./types";
 
 type Store = {
@@ -29,13 +31,19 @@ type Store = {
   review: (cardId: string, rating: Rating) => void;
   addCard: (front: string, back: string, moduleId: string) => void;
   deleteCard: (cardId: string) => void;
-  addSolvedProblem: (input: {
+  addProgressItem: (input: {
     title: string;
-    pattern: string;
-    patternSource: "auto" | "manual";
+    trackId: string;
+    category: string;
+    source: "auto" | "manual";
   }) => void;
-  deleteSolvedProblem: (id: string) => void;
-  setSolvedProblemPattern: (id: string, pattern: string) => void;
+  deleteProgressItem: (id: string) => void;
+  updateProgressItem: (
+    id: string,
+    patch: Partial<Pick<ProgressItem, "trackId" | "category" | "title">>,
+  ) => void;
+  addTrack: (name: string, blurb?: string) => void;
+  addTrackCategory: (trackId: string, category: string) => void;
   setModuleStatus: (moduleId: string, status: ModuleStatus) => void;
   advanceModule: (moduleId: string) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
@@ -47,11 +55,12 @@ const StoreContext = createContext<Store | null>(null);
 
 function emptyState(): AppState {
   return {
-    version: 4,
+    version: 5,
     cards: [],
     modules: [],
     logs: [],
-    solvedProblems: [],
+    tracks: defaultTracks(),
+    progressItems: [],
     settings: {
       dailyGoal: 15,
       commitment: "",
@@ -118,6 +127,16 @@ function upsertTodayLog(
   return [...others, next].sort((a, b) => a.date.localeCompare(b.date));
 }
 
+function slugify(name: string): string {
+  return (
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || `track-${Date.now()}`
+  );
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const snapshot = useSyncExternalStore(
     subscribe,
@@ -172,25 +191,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const addSolvedProblem = useCallback(
+  const addProgressItem = useCallback(
     (input: {
       title: string;
-      pattern: string;
-      patternSource: "auto" | "manual";
+      trackId: string;
+      category: string;
+      source: "auto" | "manual";
     }) => {
       setAppState((prev) => {
-        const problem: SolvedProblem = {
-          id: `prob-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        const item: ProgressItem = {
+          id: `prog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           title: input.title.trim(),
-          pattern: input.pattern,
+          trackId: input.trackId,
+          category: input.category,
           completedAt: new Date().toISOString(),
-          patternSource: input.patternSource,
+          source: input.source,
         };
         const streakInfo = computeStreakAfterStudy(prev);
+        // Ensure category exists on track
+        const tracks = prev.tracks.map((t) => {
+          if (t.id !== input.trackId) return t;
+          if (t.categories.includes(input.category)) return t;
+          return { ...t, categories: [...t.categories, input.category] };
+        });
         return {
           ...prev,
           ...streakInfo,
-          solvedProblems: [problem, ...(prev.solvedProblems ?? [])],
+          tracks,
+          progressItems: [item, ...(prev.progressItems ?? [])],
           logs: upsertTodayLog(prev, { checkedIn: true }),
         };
       });
@@ -198,20 +226,71 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const deleteSolvedProblem = useCallback((id: string) => {
+  const deleteProgressItem = useCallback((id: string) => {
     setAppState((prev) => ({
       ...prev,
-      solvedProblems: (prev.solvedProblems ?? []).filter((p) => p.id !== id),
+      progressItems: (prev.progressItems ?? []).filter((p) => p.id !== id),
     }));
   }, []);
 
-  const setSolvedProblemPattern = useCallback((id: string, pattern: string) => {
-    setAppState((prev) => ({
-      ...prev,
-      solvedProblems: (prev.solvedProblems ?? []).map((p) =>
-        p.id === id ? { ...p, pattern, patternSource: "manual" as const } : p,
-      ),
-    }));
+  const updateProgressItem = useCallback(
+    (
+      id: string,
+      patch: Partial<Pick<ProgressItem, "trackId" | "category" | "title">>,
+    ) => {
+      setAppState((prev) => {
+        let tracks = prev.tracks;
+        if (patch.trackId && patch.category) {
+          tracks = tracks.map((t) => {
+            if (t.id !== patch.trackId) return t;
+            if (t.categories.includes(patch.category!)) return t;
+            return { ...t, categories: [...t.categories, patch.category!] };
+          });
+        }
+        return {
+          ...prev,
+          tracks,
+          progressItems: (prev.progressItems ?? []).map((p) =>
+            p.id === id ? { ...p, ...patch, source: "manual" as const } : p,
+          ),
+        };
+      });
+    },
+    [],
+  );
+
+  const addTrack = useCallback((name: string, blurb = "") => {
+    setAppState((prev) => {
+      const clean = name.trim();
+      if (!clean) return prev;
+      let id = slugify(clean);
+      if (prev.tracks.some((t) => t.id === id)) {
+        id = `${id}-${Date.now().toString(36).slice(-4)}`;
+      }
+      const track: Track = {
+        id,
+        name: clean,
+        blurb: blurb.trim() || "Custom track",
+        categories: ["General", "Other"],
+        builtin: false,
+      };
+      return { ...prev, tracks: [...prev.tracks.filter((t) => t.id !== "inbox"), track, ...prev.tracks.filter((t) => t.id === "inbox")] };
+    });
+  }, []);
+
+  const addTrackCategory = useCallback((trackId: string, category: string) => {
+    setAppState((prev) => {
+      const cat = category.trim();
+      if (!cat) return prev;
+      return {
+        ...prev,
+        tracks: prev.tracks.map((t) =>
+          t.id === trackId && !t.categories.includes(cat)
+            ? { ...t, categories: [...t.categories, cat] }
+            : t,
+        ),
+      };
+    });
   }, []);
 
   const setModuleStatus = useCallback((moduleId: string, status: ModuleStatus) => {
@@ -282,9 +361,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       review,
       addCard,
       deleteCard,
-      addSolvedProblem,
-      deleteSolvedProblem,
-      setSolvedProblemPattern,
+      addProgressItem,
+      deleteProgressItem,
+      updateProgressItem,
+      addTrack,
+      addTrackCategory,
       setModuleStatus,
       advanceModule,
       updateSettings,
@@ -297,9 +378,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       review,
       addCard,
       deleteCard,
-      addSolvedProblem,
-      deleteSolvedProblem,
-      setSolvedProblemPattern,
+      addProgressItem,
+      deleteProgressItem,
+      updateProgressItem,
+      addTrack,
+      addTrackCategory,
       setModuleStatus,
       advanceModule,
       updateSettings,

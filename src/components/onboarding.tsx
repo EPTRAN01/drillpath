@@ -31,9 +31,8 @@ export function Onboarding() {
           Spaced reps on your roadmap.sh ML path — one phase, one finish line.
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Phase 0 is NeetCode data structure patterns. Clear Needs review
-          cards daily, finish one phase before the next, check in so streaks
-          mean something.
+          Log NeetCode, ML, piano, or anything else — the organizer files it.
+          Clear Needs review cards daily; one ML phase at a time.
         </p>
 
         <div className="mt-8 space-y-5 rounded-2xl border border-border/80 bg-card/80 p-5 shadow-sm backdrop-blur-sm sm:p-6">

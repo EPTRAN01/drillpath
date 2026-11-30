@@ -1,4 +1,5 @@
 import { todayKey } from "./dates";
+import { defaultTracks } from "./organizer";
 import type { AppState, Card, PathModule } from "./types";
 
 function id(prefix: string, n: number) {
@@ -436,15 +437,16 @@ export function createSeedState(): AppState {
   }));
 
   return {
-    version: 4,
+    version: 5,
     cards,
     modules: PATH_MODULES.map((m) => ({ ...m })),
     logs: [],
-    solvedProblems: [],
+    tracks: defaultTracks(),
+    progressItems: [],
     settings: {
       dailyGoal: 15,
       commitment:
-        "Sophomore track: NeetCode patterns + one ML phase at a time toward Summer 2027/2028 internships — ship each finish line.",
+        "Polymath mode: NeetCode + ML path + other crafts (piano, …) — auto-organize what I finish, ship each finish line.",
       onboardingDone: false,
     },
     streak: 0,

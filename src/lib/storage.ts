@@ -1,32 +1,79 @@
+import { defaultTracks, TRACK_NEETCODE } from "./organizer";
 import { createSeedState } from "./seed";
-import type { AppState } from "./types";
+import type { AppState, ProgressItem, SolvedProblem, Track } from "./types";
 
-const KEY = "drillpath-state-v4";
+const KEY = "drillpath-state-v5";
 const LEGACY_KEYS = [
   "drillpath-state-v1",
   "drillpath-state-v2",
   "drillpath-state-v3",
+  "drillpath-state-v4",
 ];
 
-function migrate(parsed: Partial<AppState>): AppState | null {
-  const base = createSeedState();
-  if (!Array.isArray(parsed.cards) || !Array.isArray(parsed.modules)) {
-    return null;
+function fromSolvedProblems(
+  solved: SolvedProblem[] | undefined,
+): ProgressItem[] {
+  if (!Array.isArray(solved)) return [];
+  return solved.map((p) => ({
+    id: p.id,
+    title: p.title,
+    trackId: TRACK_NEETCODE,
+    category: p.pattern,
+    completedAt: p.completedAt,
+    source: p.patternSource,
+  }));
+}
+
+function mergeTracks(existing: Track[] | undefined): Track[] {
+  const defaults = defaultTracks();
+  if (!Array.isArray(existing) || existing.length === 0) return defaults;
+  const byId = new Map(existing.map((t) => [t.id, t]));
+  // Keep builtins up to date, preserve custom tracks
+  const merged = defaults.map((d) => {
+    const prev = byId.get(d.id);
+    if (!prev) return d;
+    const extraCats = prev.categories.filter((c) => !d.categories.includes(c));
+    return {
+      ...d,
+      categories: [...d.categories, ...extraCats],
+    };
+  });
+  for (const t of existing) {
+    if (!merged.some((m) => m.id === t.id)) merged.push(t);
   }
+  return merged;
+}
+
+function migrate(parsed: Record<string, unknown>): AppState {
+  const base = createSeedState();
+  const oldSolved = parsed.solvedProblems as SolvedProblem[] | undefined;
+  const oldProgress = parsed.progressItems as ProgressItem[] | undefined;
+  const progressItems =
+    Array.isArray(oldProgress) && oldProgress.length > 0
+      ? oldProgress
+      : fromSolvedProblems(oldSolved);
+
   return {
     ...base,
-    ...parsed,
-    version: 4,
-    cards: parsed.cards,
-    modules: parsed.modules,
-    logs: Array.isArray(parsed.logs) ? parsed.logs : [],
-    solvedProblems: Array.isArray(parsed.solvedProblems)
-      ? parsed.solvedProblems
-      : [],
-    settings: { ...base.settings, ...parsed.settings },
-    streak: parsed.streak ?? 0,
-    longestStreak: parsed.longestStreak ?? 0,
-    lastStudyDate: parsed.lastStudyDate ?? null,
+    cards: Array.isArray(parsed.cards) ? (parsed.cards as AppState["cards"]) : base.cards,
+    modules: Array.isArray(parsed.modules)
+      ? (parsed.modules as AppState["modules"])
+      : base.modules,
+    logs: Array.isArray(parsed.logs) ? (parsed.logs as AppState["logs"]) : [],
+    tracks: mergeTracks(parsed.tracks as Track[] | undefined),
+    progressItems,
+    settings: {
+      ...base.settings,
+      ...((parsed.settings as AppState["settings"]) ?? {}),
+    },
+    streak: typeof parsed.streak === "number" ? parsed.streak : 0,
+    longestStreak:
+      typeof parsed.longestStreak === "number" ? parsed.longestStreak : 0,
+    lastStudyDate:
+      typeof parsed.lastStudyDate === "string" || parsed.lastStudyDate === null
+        ? (parsed.lastStudyDate as string | null)
+        : null,
+    version: 5,
   };
 }
 
@@ -35,36 +82,18 @@ export function loadState(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<AppState>;
-      if (parsed?.version === 4) {
-        const migrated = migrate(parsed);
-        if (migrated) return migrated;
-      }
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      if (parsed?.version === 5) return migrate(parsed);
     }
 
-    // Pull progress from older keys if present, then reseed modules/cards
     for (const legacy of LEGACY_KEYS) {
       const legacyRaw = localStorage.getItem(legacy);
       if (!legacyRaw) continue;
       try {
-        const old = JSON.parse(legacyRaw) as Partial<AppState>;
-        const fresh = createSeedState();
-        return {
-          ...fresh,
-          logs: Array.isArray(old.logs) ? old.logs : [],
-          settings: {
-            ...fresh.settings,
-            ...(old.settings ?? {}),
-            // keep onboarding if they already finished it
-            onboardingDone: old.settings?.onboardingDone ?? false,
-          },
-          streak: old.streak ?? 0,
-          longestStreak: old.longestStreak ?? 0,
-          lastStudyDate: old.lastStudyDate ?? null,
-          solvedProblems: [],
-        };
+        const old = JSON.parse(legacyRaw) as Record<string, unknown>;
+        return migrate(old);
       } catch {
-        /* try next */
+        /* next */
       }
     }
 

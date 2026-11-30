@@ -4,6 +4,7 @@ import { Check, Lock, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EFFICIENCY_RULES, LATER_OR_SKIP, NEETCODE_PATTERNS } from "@/lib/seed";
+import { TRACK_NEETCODE } from "@/lib/organizer";
 import { useStore } from "@/lib/store";
 import { moduleProgress } from "@/lib/stats";
 
@@ -65,13 +66,14 @@ export function PathPanel() {
           NeetCode patterns (Phase 0)
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Work these in order. Log finished problems on the Patterns tab — they
+          Work these in order. Log finished problems on the Organize tab — they
           show up as completed under each pattern.
         </p>
         <ol className="mt-4 space-y-2.5">
           {NEETCODE_PATTERNS.map((p, i) => {
-            const n = (state.solvedProblems ?? []).filter(
-              (prob) => prob.pattern === p.name,
+            const n = (state.progressItems ?? []).filter(
+              (prob) =>
+                prob.trackId === TRACK_NEETCODE && prob.category === p.name,
             ).length;
             return (
               <li
