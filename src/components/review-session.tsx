@@ -65,7 +65,7 @@ export function ReviewSession({ onDone }: { onDone?: () => void }) {
         </p>
         {onDone && (
           <Button className="mt-6" variant="outline" onClick={onDone}>
-            Back to today
+            Back
           </Button>
         )}
       </div>

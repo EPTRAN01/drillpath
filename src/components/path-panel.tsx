@@ -9,9 +9,44 @@ import {
   NEETCODE_PATTERNS,
   PHASE0_FOCUS_PATTERNS,
 } from "@/lib/seed";
-import { TRACK_NEETCODE } from "@/lib/organizer";
+import {
+  isFinishLineCrossed,
+  isFocusCrossed,
+  isPatternCrossed,
+  moduleGrowth,
+  patternCompletedCount,
+} from "@/lib/path-progress";
 import { useStore } from "@/lib/store";
 import { moduleProgress } from "@/lib/stats";
+
+function CrossLine({
+  done,
+  children,
+}: {
+  done: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <li
+      className={`flex gap-2 transition-all ${
+        done ? "text-muted-foreground" : "text-foreground/85"
+      }`}
+    >
+      <span
+        className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] ${
+          done
+            ? "bg-teal text-teal-foreground"
+            : "border border-teal/30 bg-white/50"
+        }`}
+      >
+        {done ? <Check className="size-2.5" /> : null}
+      </span>
+      <span className={done ? "line-through decoration-teal/50" : undefined}>
+        {children}
+      </span>
+    </li>
+  );
+}
 
 export function PathPanel() {
   const { state, advanceModule, setModuleStatus } = useStore();
@@ -21,6 +56,7 @@ export function PathPanel() {
   const ongoing = [...state.modules]
     .filter((m) => m.phase < 0)
     .sort((a, b) => a.order - b.order);
+  const items = state.progressItems ?? [];
 
   return (
     <div className="space-y-6">
@@ -28,39 +64,57 @@ export function PathPanel() {
         <p className="text-[11px] uppercase tracking-[0.2em] text-teal/80 animate-rune">
           The curriculum
         </p>
-        <h2 className="mt-1 font-heading text-3xl font-semibold text-ink">The whole path</h2>
+        <h2 className="mt-1 font-heading text-3xl font-semibold text-ink">
+          The whole path
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Summer 2027 internship goal (SWE / AI-ML / PM): one ML phase at a
-          time, daily NeetCode, inventory project, piano craft in parallel.
+          Summer 2027 internship goal (SWE / AI-ML / PM). Logged finishes on{" "}
+          <span className="text-ink">Log</span> cross off here so growth is
+          visible.
         </p>
       </div>
 
-      {ongoing.map((mod) => (
-        <section
-          key={mod.id}
-          className="tome-panel animate-rise rounded-2xl p-5"
-        >
-          <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-            Ongoing · {mod.when}
-          </p>
-          <h3 className="mt-1 font-heading text-xl text-ink">{mod.title}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{mod.why}</p>
-          <ul className="mt-3 space-y-1 text-sm text-foreground/85">
-            {mod.focus.map((f) => (
-              <li key={f}>· {f}</li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm">
-            <span className="font-medium text-teal">Finish line: </span>
-            {mod.finishLine}
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Review matching flashcards under Cards → {mod.title}.
-          </p>
-        </section>
-      ))}
+      {ongoing.map((mod) => {
+        const growth = moduleGrowth(state, mod);
+        return (
+          <section key={mod.id} className="tome-panel animate-rise rounded-2xl p-5">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
+                  Ongoing · {mod.when}
+                </p>
+                <h3 className="mt-1 font-heading text-xl text-ink">{mod.title}</h3>
+              </div>
+              <p className="text-xs font-medium text-teal">
+                {growth.done}/{growth.total} cleared
+              </p>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">{mod.why}</p>
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {mod.focus.map((f) => (
+                <CrossLine key={f} done={isFocusCrossed(f, state, mod)}>
+                  {f}
+                </CrossLine>
+              ))}
+            </ul>
+            <p
+              className={`mt-3 text-sm ${
+                isFinishLineCrossed(mod)
+                  ? "text-muted-foreground line-through decoration-teal/50"
+                  : ""
+              }`}
+            >
+              <span className="font-medium text-teal">Finish line: </span>
+              {mod.finishLine}
+              {isFinishLineCrossed(mod) && (
+                <Check className="ml-1 inline size-3.5 text-teal" />
+              )}
+            </p>
+          </section>
+        );
+      })}
 
-      <section className="animate-rise overflow-x-auto rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm">
+      <section className="animate-rise overflow-x-auto tome-panel rounded-2xl">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <thead className="border-b border-border/70 text-xs uppercase tracking-[0.08em] text-muted-foreground">
             <tr>
@@ -71,25 +125,53 @@ export function PathPanel() {
             </tr>
           </thead>
           <tbody>
-            {modules.map((m) => (
-              <tr
-                key={m.id}
-                className={`border-b border-border/40 last:border-0 ${
-                  m.status === "current" ? "bg-leaf/20" : ""
-                }`}
-              >
-                <td className="px-3 py-2.5 font-medium text-ink">{m.phase}</td>
-                <td className="px-3 py-2.5 text-muted-foreground">{m.when}</td>
-                <td className="px-3 py-2.5">{m.title}</td>
-                <td className="px-3 py-2.5 text-muted-foreground">{m.finishLine}</td>
-              </tr>
-            ))}
+            {modules.map((m) => {
+              const done = m.status === "done";
+              return (
+                <tr
+                  key={m.id}
+                  className={`border-b border-border/40 last:border-0 ${
+                    m.status === "current"
+                      ? "bg-leaf/20"
+                      : done
+                        ? "bg-teal/5"
+                        : ""
+                  }`}
+                >
+                  <td className="px-3 py-2.5 font-medium text-ink">
+                    {done ? (
+                      <span className="inline-flex items-center gap-1 text-teal">
+                        <Check className="size-3.5" />
+                        {m.phase}
+                      </span>
+                    ) : (
+                      m.phase
+                    )}
+                  </td>
+                  <td className="px-3 py-2.5 text-muted-foreground">{m.when}</td>
+                  <td
+                    className={`px-3 py-2.5 ${
+                      done ? "line-through text-muted-foreground" : ""
+                    }`}
+                  >
+                    {m.title}
+                  </td>
+                  <td
+                    className={`px-3 py-2.5 text-muted-foreground ${
+                      done ? "line-through" : ""
+                    }`}
+                  >
+                    {m.finishLine}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </section>
 
-      <section className="animate-rise rounded-2xl border border-border/80 bg-card/80 p-5 backdrop-blur-sm">
-        <h3 className="font-heading text-xl text-ink">
+      <section className="tome-panel animate-rise rounded-2xl p-5">
+        <h3 className="font-heading text-xl font-semibold text-ink">
           Rules that make it efficient
         </h3>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground/90">
@@ -99,37 +181,51 @@ export function PathPanel() {
         </ol>
       </section>
 
-      <section className="animate-rise rounded-2xl border border-teal/30 bg-card/80 p-5 backdrop-blur-sm">
-        <h3 className="font-heading text-xl text-ink">
+      <section className="tome-panel animate-rise rounded-2xl p-5">
+        <h3 className="font-heading text-xl font-semibold text-ink">
           NeetCode patterns (Phase 0)
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          1 problem/day · 45-min cap. Start with the first five patterns. Log
-          finishes on Organize — they land under each pattern.
+          1 problem/day · 45-min cap. Log finishes on Log — patterns cross off
+          here as you grow.
         </p>
         <ol className="mt-4 space-y-2.5">
           {NEETCODE_PATTERNS.map((p, i) => {
-            const n = (state.progressItems ?? []).filter(
-              (prob) =>
-                prob.trackId === TRACK_NEETCODE && prob.category === p.name,
-            ).length;
+            const n = patternCompletedCount(items, p.name);
+            const crossed = isPatternCrossed(items, p.name);
             const focus = (
               PHASE0_FOCUS_PATTERNS as readonly string[]
             ).includes(p.name);
             return (
               <li
                 key={p.name}
-                className={`flex gap-3 rounded-xl px-3 py-2.5 text-sm ${
-                  focus ? "bg-teal/15 ring-1 ring-teal/25" : "bg-secondary/60"
+                className={`flex gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
+                  crossed
+                    ? "bg-teal/10"
+                    : focus
+                      ? "bg-teal/15 ring-1 ring-teal/25"
+                      : "bg-secondary/60"
                 }`}
               >
-                <span className="w-6 shrink-0 font-medium text-teal">
-                  {i + 1}
+                <span
+                  className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium ${
+                    crossed
+                      ? "bg-teal text-teal-foreground"
+                      : "text-teal"
+                  }`}
+                >
+                  {crossed ? <Check className="size-3.5" /> : i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium text-ink">{p.name}</p>
-                    {focus && (
+                    <p
+                      className={`font-medium text-ink ${
+                        crossed ? "line-through decoration-teal/50" : ""
+                      }`}
+                    >
+                      {p.name}
+                    </p>
+                    {focus && !crossed && (
                       <span className="rounded-md bg-amber/40 px-1.5 py-0.5 text-[11px] text-ink">
                         Phase 0 focus
                       </span>
@@ -140,7 +236,13 @@ export function PathPanel() {
                       </span>
                     )}
                   </div>
-                  <p className="text-muted-foreground">{p.cue}</p>
+                  <p
+                    className={`text-muted-foreground ${
+                      crossed ? "line-through decoration-teal/40" : ""
+                    }`}
+                  >
+                    {p.cue}
+                  </p>
                 </div>
               </li>
             );
@@ -151,6 +253,7 @@ export function PathPanel() {
       <ol className="space-y-3">
         {modules.map((mod, i) => {
           const prog = moduleProgress(state, mod.id);
+          const growth = moduleGrowth(state, mod);
           const locked = mod.status === "locked";
           const current = mod.status === "current";
           const done = mod.status === "done";
@@ -158,12 +261,12 @@ export function PathPanel() {
           return (
             <li
               key={mod.id}
-              className={`animate-rise rounded-2xl border p-4 backdrop-blur-sm sm:p-5 ${
+              className={`tome-panel animate-rise rounded-2xl p-4 sm:p-5 ${
                 current
-                  ? "border-teal/50 bg-card/90 shadow-sm"
+                  ? "mana-edge"
                   : done
-                    ? "border-border/60 bg-card/50"
-                    : "border-border/50 bg-card/40 opacity-80"
+                    ? "opacity-90"
+                    : "opacity-80"
               }`}
               style={{ animationDelay: `${i * 50}ms` }}
             >
@@ -187,15 +290,22 @@ export function PathPanel() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-heading text-lg text-ink">
+                    <h3
+                      className={`font-heading text-lg text-ink ${
+                        done ? "line-through decoration-teal/50" : ""
+                      }`}
+                    >
                       Phase {mod.phase}: {mod.title}
                     </h3>
                     {current && (
-                      <Badge className="bg-teal text-teal-foreground">
-                        Now
-                      </Badge>
+                      <Badge className="bg-teal text-teal-foreground">Now</Badge>
                     )}
                     {done && <Badge variant="secondary">Done</Badge>}
+                    {!locked && (
+                      <span className="text-[11px] text-teal">
+                        {growth.done}/{growth.total}
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 text-xs uppercase tracking-[0.1em] text-muted-foreground">
                     {mod.when}
@@ -206,16 +316,31 @@ export function PathPanel() {
 
               {!locked && (
                 <>
-                  <ul className="mt-3 space-y-1.5 pl-11 text-sm text-foreground/85">
+                  <ul className="mt-3 space-y-1.5 pl-11 text-sm">
                     {mod.focus.map((f) => (
-                      <li key={f}>· {f}</li>
+                      <CrossLine
+                        key={f}
+                        done={isFocusCrossed(f, state, mod)}
+                      >
+                        {f}
+                      </CrossLine>
                     ))}
                   </ul>
-                  <div className="mt-4 rounded-xl bg-secondary/70 p-3 pl-4 sm:ml-11 sm:pl-3">
+                  <div
+                    className={`mt-4 rounded-xl bg-secondary/70 p-3 pl-4 sm:ml-11 sm:pl-3 ${
+                      isFinishLineCrossed(mod) ? "opacity-70" : ""
+                    }`}
+                  >
                     <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
                       Finish line
                     </p>
-                    <p className="mt-1 text-sm font-medium text-ink">
+                    <p
+                      className={`mt-1 text-sm font-medium text-ink ${
+                        isFinishLineCrossed(mod)
+                          ? "line-through decoration-teal/50"
+                          : ""
+                      }`}
+                    >
                       {mod.finishLine}
                     </p>
                   </div>

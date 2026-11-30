@@ -1,10 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, Map, Layers, Settings2, Sparkles } from "lucide-react";
+import {
+  BookOpen,
+  Map,
+  Layers,
+  Settings2,
+  Sparkles,
+  RotateCcw,
+} from "lucide-react";
+import { AmbientMusic } from "@/components/ambient-music";
 import { HubAtmosphere } from "@/components/hub-atmosphere";
 import { Onboarding } from "@/components/onboarding";
 import { TodayPanel } from "@/components/today-panel";
+import { NeedsReviewPanel } from "@/components/needs-review-panel";
 import { PathPanel } from "@/components/path-panel";
 import { OrganizerPanel } from "@/components/organizer-panel";
 import { DecksPanel } from "@/components/decks-panel";
@@ -12,14 +21,15 @@ import { SettingsPanel } from "@/components/settings-panel";
 import { useStore } from "@/lib/store";
 import { dueCount } from "@/lib/stats";
 
-type Tab = "today" | "path" | "organize" | "cards" | "settings";
+type Tab = "today" | "review" | "path" | "organize" | "cards" | "settings";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "today", label: "Today", icon: <BookOpen className="size-4" /> },
+  { id: "review", label: "Review", icon: <RotateCcw className="size-4" /> },
   { id: "path", label: "Path", icon: <Map className="size-4" /> },
-  { id: "organize", label: "Organize", icon: <Sparkles className="size-4" /> },
+  { id: "organize", label: "Log", icon: <Sparkles className="size-4" /> },
   { id: "cards", label: "Cards", icon: <Layers className="size-4" /> },
-  { id: "settings", label: "Settings", icon: <Settings2 className="size-4" /> },
+  { id: "settings", label: "More", icon: <Settings2 className="size-4" /> },
 ];
 
 export function AppShell() {
@@ -70,6 +80,7 @@ export function AppShell() {
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <AmbientMusic />
             <button
               type="button"
               onClick={() => setTab("settings")}
@@ -103,10 +114,10 @@ export function AppShell() {
                 {solved} logged
               </button>
             )}
-            {due > 0 && tab !== "today" && (
+            {due > 0 && tab !== "review" && (
               <button
                 type="button"
-                onClick={() => setTab("today")}
+                onClick={() => setTab("review")}
                 className="rounded-full bg-teal px-3 py-1 text-xs font-medium text-teal-foreground transition-transform hover:scale-105"
               >
                 {due} due
@@ -118,6 +129,7 @@ export function AppShell() {
 
       <main key={tab} className="relative flex-1 animate-rise">
         {tab === "today" && <TodayPanel />}
+        {tab === "review" && <NeedsReviewPanel />}
         {tab === "path" && <PathPanel />}
         {tab === "organize" && <OrganizerPanel />}
         {tab === "cards" && <DecksPanel />}
@@ -125,15 +137,16 @@ export function AppShell() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-teal/15 bg-[oklch(0.97_0.02_150/0.88)] backdrop-blur-md">
-        <div className="mx-auto grid max-w-3xl grid-cols-5 gap-0.5 px-1 py-2 sm:gap-1 sm:px-4">
+        <div className="mx-auto grid max-w-3xl grid-cols-6 gap-0.5 px-0.5 py-2 sm:gap-1 sm:px-3">
           {TABS.map((t) => {
             const active = tab === t.id;
+            const showDue = t.id === "review" && due > 0;
             return (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] transition-all sm:text-xs ${
+                className={`relative flex flex-col items-center gap-1 rounded-xl px-0.5 py-2 text-[9px] transition-all sm:text-[11px] ${
                   active
                     ? "bg-teal/15 text-ink mana-edge animate-tab-pop"
                     : "text-muted-foreground hover:bg-mist/80 hover:text-foreground"
@@ -143,6 +156,11 @@ export function AppShell() {
                   {t.icon}
                 </span>
                 <span className="font-medium tracking-wide">{t.label}</span>
+                {showDue && (
+                  <span className="absolute -top-0.5 right-1 flex size-4 items-center justify-center rounded-full bg-teal text-[9px] font-semibold text-teal-foreground">
+                    {due > 9 ? "9+" : due}
+                  </span>
+                )}
               </button>
             );
           })}
