@@ -14,16 +14,18 @@ type Flake = {
   dur: number;
   size: number;
   drift: number;
+  opacity: number;
 };
 
 function makeFlakes(n: number): Flake[] {
   return Array.from({ length: n }, (_, i) => ({
     id: i,
     left: Math.random() * 100,
-    delay: Math.random() * 10,
-    dur: 8 + Math.random() * 10,
-    size: 1.5 + Math.random() * 3,
-    drift: -22 + Math.random() * 44,
+    delay: Math.random() * 14,
+    dur: 7 + Math.random() * 14,
+    size: 1.2 + Math.random() * 3.4,
+    drift: -36 + Math.random() * 72,
+    opacity: 0.45 + Math.random() * 0.5,
   }));
 }
 
@@ -33,12 +35,13 @@ export function LoungePanel() {
   const [pulse, setPulse] = useState(0);
   const [musicOn, setMusicOn] = useState(false);
   const [candleLit, setCandleLit] = useState(true);
+  const [fireOn, setFireOn] = useState(true);
   const [bookOpen, setBookOpen] = useState(false);
   const [activeBook, setActiveBook] = useState<"ledger" | "path" | "habits" | null>(
     null,
   );
-  const [toast, setToast] = useState("Sit a while — tap a book on the table.");
-  const flakes = useMemo(() => makeFlakes(28), []);
+  const [toast, setToast] = useState("Snow hush outside — tap a book on the table.");
+  const flakes = useMemo(() => makeFlakes(64), []);
 
   const items = state.progressItems ?? [];
   const week = weekConsistency(state);
@@ -109,40 +112,50 @@ export function LoungePanel() {
   return (
     <div className="animate-rise -mx-4 sm:-mx-6">
       <div
-        className={`room3d relative mx-auto min-h-[74vh] max-w-3xl overflow-hidden rounded-[1.4rem] border border-[oklch(0.35_0.04_70/0.5)] ${
-          candleLit ? "room3d-lit" : "room3d-dark"
+        className={`room3d relative mx-auto min-h-[78vh] max-w-5xl overflow-hidden rounded-[1.2rem] border border-[oklch(0.32_0.04_70/0.55)] ${
+          candleLit || fireOn ? "room3d-lit" : "room3d-dark"
         }`}
       >
-        {/* Perspective stage */}
         <div className="room3d-stage">
           <div className="room3d-floor" />
           <div className="room3d-wall-back" />
           <div className="room3d-wall-left" />
           <div className="room3d-wall-right" />
+          <div className="room3d-ceiling" />
 
-          {/* Empty snowy window */}
+          {/* Huge night window — snow village + particles */}
           <button
             type="button"
             className="room3d-window"
-            onClick={() => setToast("Quiet snow. A few distant trees.")}
+            onClick={() => setToast("Village lamps glow through the snowfall.")}
             title="Winter window"
           >
             <div className="room3d-window-glass">
               <div className="room3d-sky" />
-              {/* Sparse trees */}
+              <span className="room3d-moon" />
+              <span className="room3d-hill room3d-hill-far" />
+              <span className="room3d-hill room3d-hill-near" />
+              <span className="room3d-house room3d-house-a" />
+              <span className="room3d-house room3d-house-b" />
+              <span className="room3d-house room3d-house-c" />
+              <span className="room3d-lamp room3d-lamp-a" />
+              <span className="room3d-lamp room3d-lamp-b" />
+              <span className="room3d-lamp room3d-lamp-c" />
               <span className="room3d-tree room3d-tree-a" />
               <span className="room3d-tree room3d-tree-b" />
               <span className="room3d-tree room3d-tree-c" />
+              <span className="room3d-tree room3d-tree-d" />
               <div className="room3d-snowline" />
               {flakes.map((f) => (
                 <span
                   key={f.id}
-                  className="shop-flake absolute top-[-6%] rounded-full bg-white/85"
+                  className="shop-flake absolute top-[-8%] rounded-full bg-white"
                   style={
                     {
                       left: `${f.left}%`,
                       width: f.size,
                       height: f.size,
+                      opacity: f.opacity,
                       animationDelay: `${f.delay}s`,
                       animationDuration: `${f.dur}s`,
                       ["--drift" as string]: `${f.drift}px`,
@@ -150,21 +163,68 @@ export function LoungePanel() {
                   }
                 />
               ))}
-              <div className="room3d-muntin-v" />
-              <div className="room3d-muntin-h" />
+              <div className="room3d-muntin-v room3d-muntin-v1" />
+              <div className="room3d-muntin-v room3d-muntin-v2" />
+              <div className="room3d-muntin-h room3d-muntin-h1" />
+              <div className="room3d-muntin-h room3d-muntin-h2" />
+              <div className="room3d-window-sill" />
             </div>
           </button>
 
-          {/* Table */}
+          {/* Fireplace on the right wall */}
+          <button
+            type="button"
+            className={`room3d-fireplace ${fireOn ? "is-lit" : ""}`}
+            onClick={() => {
+              setFireOn((v) => !v);
+              setToast(fireOn ? "Embers settle." : "Fire wakes — warm amber.");
+            }}
+            title="Fireplace"
+          >
+            <div className="room3d-mantle" />
+            <div className="room3d-hearth">
+              {fireOn && (
+                <>
+                  <span className="room3d-fire room3d-fire-a" />
+                  <span className="room3d-fire room3d-fire-b" />
+                  <span className="room3d-fire room3d-fire-c" />
+                </>
+              )}
+              <span className="room3d-log room3d-log-a" />
+              <span className="room3d-log room3d-log-b" />
+            </div>
+          </button>
+
+          {/* Armchair — left, 3/4 view */}
+          <button
+            type="button"
+            className="room3d-chair"
+            onClick={() => setToast("Chair creaks. Rest is allowed.")}
+            title="Chair"
+          >
+            <div className="room3d-chair-side" />
+            <div className="room3d-chair-back" />
+            <div className="room3d-chair-seat" />
+            <div className="room3d-chair-arm room3d-chair-arm-l" />
+            <div className="room3d-chair-arm room3d-chair-arm-r" />
+            <div className="room3d-chair-cushion" />
+            <div className="room3d-chair-leg room3d-chair-leg-fl" />
+            <div className="room3d-chair-leg room3d-chair-leg-fr" />
+            <div className="room3d-chair-leg room3d-chair-leg-bl" />
+            <div className="room3d-chair-leg room3d-chair-leg-br" />
+          </button>
+
+          {/* Coffee table — foreground center */}
           <div className="room3d-table">
             <div className="room3d-table-top">
-              {/* Candle — dim source */}
               <button
                 type="button"
                 className="room3d-candle"
                 onClick={() => {
                   setCandleLit((v) => !v);
-                  setToast(candleLit ? "Candle out. Room darker." : "Candle lit. Soft amber.");
+                  setToast(
+                    candleLit ? "Candle out. Room darker." : "Candle lit. Soft amber.",
+                  );
                 }}
                 title="Candle"
               >
@@ -174,7 +234,6 @@ export function LoungePanel() {
                 <span className="room3d-holder" />
               </button>
 
-              {/* Interactive books */}
               <button
                 type="button"
                 className="room3d-book room3d-book-ledger"
@@ -202,33 +261,22 @@ export function LoungePanel() {
             </div>
             <div className="room3d-table-leg room3d-leg-l" />
             <div className="room3d-table-leg room3d-leg-r" />
+            <div className="room3d-table-leg room3d-leg-bl" />
+            <div className="room3d-table-leg room3d-leg-br" />
           </div>
-
-          {/* Chair */}
-          <button
-            type="button"
-            className="room3d-chair"
-            onClick={() => setToast("Chair creaks. Rest is allowed.")}
-            title="Chair"
-          >
-            <div className="room3d-chair-back" />
-            <div className="room3d-chair-seat" />
-            <div className="room3d-chair-leg room3d-chair-leg-fl" />
-            <div className="room3d-chair-leg room3d-chair-leg-fr" />
-            <div className="room3d-chair-leg room3d-chair-leg-bl" />
-            <div className="room3d-chair-leg room3d-chair-leg-br" />
-          </button>
         </div>
 
-        {/* Dim overlays */}
         <div className="room3d-dim pointer-events-none absolute inset-0" />
-        {candleLit && (
-          <div className="room3d-candle-wash pointer-events-none absolute inset-0" />
+        {(candleLit || fireOn) && (
+          <div
+            className={`room3d-warm-wash pointer-events-none absolute inset-0 ${
+              fireOn ? "has-fire" : ""
+            } ${candleLit ? "has-candle" : ""}`}
+          />
         )}
 
-        {/* Visualizer strip + controls */}
         <div className="absolute bottom-0 left-0 right-0 z-30 p-3 sm:p-4">
-          <div className="rounded-2xl border border-[oklch(0.4_0.04_70/0.45)] bg-[oklch(0.18_0.02_70/0.78)] p-3 backdrop-blur-md sm:p-4">
+          <div className="rounded-2xl border border-[oklch(0.4_0.04_70/0.45)] bg-[oklch(0.16_0.02_70/0.82)] p-3 backdrop-blur-md sm:p-4">
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="font-heading text-lg text-[oklch(0.9_0.02_90)]">
                 Emberwood nook
@@ -246,7 +294,7 @@ export function LoungePanel() {
               </button>
             </div>
             <div
-              className="flex h-16 items-end gap-[3px] rounded-lg bg-black/30 px-2 py-2 sm:h-20"
+              className="flex h-14 items-end gap-[3px] rounded-lg bg-black/30 px-2 py-2 sm:h-16"
               style={{ transform: `scaleY(${1 + pulse * 0.05})` }}
             >
               {levels.map((v, i) => (
@@ -265,7 +313,6 @@ export function LoungePanel() {
           </div>
         </div>
 
-        {/* Completion book modal */}
         {bookOpen && activeBook && (
           <div className="absolute inset-0 z-40 flex items-end justify-center bg-black/45 p-3 sm:items-center sm:p-6">
             <div className="tome-panel max-h-[70vh] w-full max-w-md overflow-hidden rounded-2xl animate-rise">
