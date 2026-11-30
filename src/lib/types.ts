@@ -40,6 +40,8 @@ export type DailyLog = {
   reviewsCompleted: number;
   goalMet: boolean;
   checkedIn: boolean;
+  /** Bad-day 10-minute minimum still counts as the daily rep */
+  minimumRep: boolean;
   note: string;
 };
 

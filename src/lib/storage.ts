@@ -4,6 +4,7 @@ import {
   mergePathModules,
   mergePlanCards,
 } from "./seed";
+import { normalizeDailyLog } from "./stats";
 import type { AppState, ProgressItem, SolvedProblem, Track } from "./types";
 
 const KEY = "drillpath-state-v5";
@@ -65,7 +66,9 @@ function migrate(parsed: Record<string, unknown>): AppState {
     ...base,
     cards: mergePlanCards(rawCards),
     modules: mergePathModules(parsed.modules as AppState["modules"] | undefined),
-    logs: Array.isArray(parsed.logs) ? (parsed.logs as AppState["logs"]) : [],
+    logs: Array.isArray(parsed.logs)
+      ? (parsed.logs as AppState["logs"]).map((l) => normalizeDailyLog(l))
+      : [],
     tracks: mergeTracks(parsed.tracks as Track[] | undefined),
     progressItems,
     settings: {

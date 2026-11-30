@@ -1,0 +1,133 @@
+"use client";
+
+import { formatShortDate, weekdayLabel } from "@/lib/dates";
+import {
+  consistencyHeatmap,
+  isRepDone,
+  weekConsistency,
+} from "@/lib/stats";
+import type { AppState } from "@/lib/types";
+
+const WEEKDAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"] as const;
+
+export function ConsistencyHeatmap({ state }: { state: AppState }) {
+  const week = weekConsistency(state);
+  const { days } = consistencyHeatmap(state, 13);
+
+  return (
+    <section
+      className="animate-rise rounded-2xl border border-border/80 bg-card/80 p-5 backdrop-blur-sm sm:p-6"
+      style={{ animationDelay: "150ms" }}
+    >
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl text-ink">Consistency</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Days you completed the daily rep — including 10-minute minimum days.
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="font-heading text-3xl text-ink">
+            {week.done}
+            <span className="text-lg text-muted-foreground">/{week.total}</span>
+          </p>
+          <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
+            This week · {week.score}%
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1">
+        <div className="flex shrink-0 flex-col justify-between py-0.5 pr-1 text-[10px] leading-none text-muted-foreground">
+          {WEEKDAY_LABELS.map((label, i) => (
+            <span key={`${label}-${i}`} className="h-3.5">
+              {i % 2 === 1 ? label : ""}
+            </span>
+          ))}
+        </div>
+        <div
+          className="grid grid-flow-col gap-1"
+          style={{ gridTemplateRows: "repeat(7, minmax(0, 1fr))" }}
+        >
+          {days.map((day) => {
+            if (day.pad) {
+              return (
+                <div
+                  key={day.date}
+                  className="size-3.5 rounded-[3px] bg-transparent"
+                  aria-hidden
+                />
+              );
+            }
+            const title = day.done
+              ? `${formatShortDate(day.date)} · rep done${
+                  day.minimumRep ? " (10-min minimum)" : ""
+                }${
+                  day.reviewsCompleted
+                    ? ` · ${day.reviewsCompleted} reviews`
+                    : ""
+                }`
+              : `${formatShortDate(day.date)} · missed`;
+            return (
+              <div
+                key={day.date}
+                title={title}
+                className={`size-3.5 rounded-[3px] ${
+                  day.done
+                    ? day.minimumRep
+                      ? "bg-teal/55"
+                      : "bg-teal"
+                    : "bg-muted"
+                }`}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded-[3px] bg-muted" /> Missed
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded-[3px] bg-teal/55" /> 10-min min
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded-[3px] bg-teal" /> Rep done
+        </span>
+      </div>
+
+      <div className="mt-4 grid grid-cols-7 gap-1.5">
+        {week.days.map((day) => {
+          const done = isRepDone(day);
+          return (
+            <div
+              key={day.date}
+              className={`rounded-lg px-1 py-2 text-center ${
+                done
+                  ? day.minimumRep
+                    ? "bg-teal/30 text-ink"
+                    : "bg-teal text-teal-foreground"
+                  : "bg-muted text-muted-foreground"
+              }`}
+              title={
+                done
+                  ? day.minimumRep
+                    ? "10-min minimum"
+                    : "Daily rep done"
+                  : "Not yet"
+              }
+            >
+              <div className="text-[10px] uppercase opacity-80">
+                {weekdayLabel(day.date)}
+              </div>
+              <div className="mt-1 text-xs font-medium">
+                {done ? (day.minimumRep ? "10m" : "✓") : "·"}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

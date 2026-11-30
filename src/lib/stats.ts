@@ -34,16 +34,44 @@ export const LANE_LABEL: Record<CardLane, string> = {
   completed: "Completed",
 };
 
-export function getTodayLog(state: AppState, today = todayKey()): DailyLog {
+export function emptyDailyLog(date: string): DailyLog {
+  return {
+    date,
+    reviewsCompleted: 0,
+    goalMet: false,
+    checkedIn: false,
+    minimumRep: false,
+    note: "",
+  };
+}
+
+export function normalizeDailyLog(
+  log: Partial<DailyLog> & { date: string },
+): DailyLog {
+  return {
+    ...emptyDailyLog(log.date),
+    ...log,
+    minimumRep: Boolean(log.minimumRep),
+    checkedIn: Boolean(log.checkedIn),
+    goalMet: Boolean(log.goalMet),
+    reviewsCompleted: Number(log.reviewsCompleted) || 0,
+    note: typeof log.note === "string" ? log.note : "",
+  };
+}
+
+/** Daily rep done = reviews, check-in, or explicit 10-min minimum */
+export function isRepDone(log: DailyLog): boolean {
   return (
-    state.logs.find((l) => l.date === today) ?? {
-      date: today,
-      reviewsCompleted: 0,
-      goalMet: false,
-      checkedIn: false,
-      note: "",
-    }
+    log.minimumRep ||
+    log.checkedIn ||
+    log.goalMet ||
+    log.reviewsCompleted > 0
   );
+}
+
+export function getTodayLog(state: AppState, today = todayKey()): DailyLog {
+  const found = state.logs.find((l) => l.date === today);
+  return found ? normalizeDailyLog(found) : emptyDailyLog(today);
 }
 
 export function dueCount(state: AppState, today = todayKey()): number {
@@ -92,16 +120,70 @@ export function moduleProgress(state: AppState, moduleId: string): {
 export function weekActivity(state: AppState, today = todayKey()): DailyLog[] {
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(today, i - 6);
-    return (
-      state.logs.find((l) => l.date === date) ?? {
-        date,
-        reviewsCompleted: 0,
-        goalMet: false,
-        checkedIn: false,
-        note: "",
-      }
-    );
+    const found = state.logs.find((l) => l.date === date);
+    return found ? normalizeDailyLog(found) : emptyDailyLog(date);
   });
+}
+
+/** Days with a completed daily rep in the last 7 (incl. today) */
+export function weekConsistency(
+  state: AppState,
+  today = todayKey(),
+): { done: number; total: number; score: number; days: DailyLog[] } {
+  const days = weekActivity(state, today);
+  const done = days.filter(isRepDone).length;
+  return {
+    done,
+    total: 7,
+    score: Math.round((done / 7) * 100),
+    days,
+  };
+}
+
+export type HeatmapDay = {
+  date: string;
+  done: boolean;
+  minimumRep: boolean;
+  reviewsCompleted: number;
+  /** Empty pad before the first week (not a real day in range) */
+  pad?: boolean;
+};
+
+/**
+ * GitHub-style heatmap: last `weeks` weeks ending this week.
+ * Pads the first column so rows align to weekday (Sun → Sat).
+ */
+export function consistencyHeatmap(
+  state: AppState,
+  weeks = 13,
+  today = todayKey(),
+): { days: HeatmapDay[]; weeks: number } {
+  const start = addDays(today, -(weeks * 7 - 1));
+  const [y, m, d] = start.split("-").map(Number);
+  const startDow = new Date(y!, m! - 1, d!).getDay(); // 0=Sun
+  const pads: HeatmapDay[] = Array.from({ length: startDow }, (_, i) => ({
+    date: `pad-${i}`,
+    done: false,
+    minimumRep: false,
+    reviewsCompleted: 0,
+    pad: true,
+  }));
+
+  const days: HeatmapDay[] = [];
+  for (let i = 0; i < weeks * 7; i++) {
+    const date = addDays(start, i);
+    if (daysBetween(today, date) > 0) break; // no future days
+    const found = state.logs.find((l) => l.date === date);
+    const log = found ? normalizeDailyLog(found) : emptyDailyLog(date);
+    days.push({
+      date,
+      done: isRepDone(log),
+      minimumRep: log.minimumRep,
+      reviewsCompleted: log.reviewsCompleted,
+    });
+  }
+
+  return { days: [...pads, ...days], weeks };
 }
 
 export function computeStreakAfterStudy(

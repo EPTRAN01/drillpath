@@ -5,9 +5,9 @@ import { Flame, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
+import { ConsistencyHeatmap } from "@/components/consistency-heatmap";
 import { ReviewSession } from "@/components/review-session";
 import { StatusOverview } from "@/components/status-overview";
-import { formatShortDate, weekdayLabel } from "@/lib/dates";
 import { useStore } from "@/lib/store";
 import { tipOfDay } from "@/lib/senior-tips";
 import {
@@ -16,12 +16,12 @@ import {
   dueCount,
   getTodayLog,
   goalProgress,
+  isRepDone,
   reviewsTowardGoal,
-  weekActivity,
 } from "@/lib/stats";
 
 export function TodayPanel() {
-  const { state, checkIn, addProgressItem } = useStore();
+  const { state, checkIn, markMinimumRep, addProgressItem } = useStore();
   const [reviewing, setReviewing] = useState(false);
   const [note, setNote] = useState(getTodayLog(state).note);
   const [craftLogged, setCraftLogged] = useState(false);
@@ -32,8 +32,8 @@ export function TodayPanel() {
   const tip = directionTip(state);
   const craftTip = tipOfDay();
   const mod = currentModule(state);
-  const week = weekActivity(state);
   const log = getTodayLog(state);
+  const repDone = isRepDone(log);
 
   if (reviewing) {
     return <ReviewSession onDone={() => setReviewing(false)} />;
@@ -157,52 +157,48 @@ export function TodayPanel() {
         )}
       </section>
 
+      <ConsistencyHeatmap state={state} />
+
       <section className="animate-rise rounded-2xl border border-border/80 bg-card/80 p-5 backdrop-blur-sm sm:p-6" style={{ animationDelay: "180ms" }}>
         <h2 className="font-heading text-xl text-ink">Accountability</h2>
         <p className="mt-1 text-sm italic text-muted-foreground">
           “{state.settings.commitment}”
         </p>
-
-        <div className="mt-4 grid grid-cols-7 gap-1.5">
-          {week.map((day) => {
-            const intensity = day.goalMet
-              ? "bg-teal text-teal-foreground"
-              : day.reviewsCompleted > 0 || day.checkedIn
-                ? "bg-teal/25 text-ink"
-                : "bg-muted text-muted-foreground";
-            return (
-              <div
-                key={day.date}
-                className={`rounded-lg px-1 py-2 text-center ${intensity}`}
-                title={`${day.date}: ${day.reviewsCompleted} reviews`}
-              >
-                <div className="text-[10px] uppercase opacity-80">
-                  {weekdayLabel(day.date)}
-                </div>
-                <div className="mt-1 text-xs font-medium">
-                  {formatShortDate(day.date).split(" ")[1]}
-                </div>
-                <div className="mt-1 text-[10px]">{day.reviewsCompleted || "·"}</div>
-              </div>
-            );
-          })}
-        </div>
+        <p className="mt-2 text-sm text-foreground/85">
+          {repDone
+            ? log.minimumRep
+              ? "Today counts — 10-minute minimum logged."
+              : "Today’s daily rep is marked done."
+            : "Mark today’s rep when you finish — or log the 10-minute minimum on a bad day."}
+        </p>
 
         <div className="mt-4 space-y-3">
           <Textarea
-            placeholder="Optional check-in note — what did you study or dodge?"
+            placeholder="Nightly one-liner — what you did + one takeaway"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={2}
             className="resize-none"
           />
-          <Button
-            variant="outline"
-            className="w-full sm:w-auto"
-            onClick={() => checkIn(note)}
-          >
-            {log.checkedIn ? "Update check-in" : "Check in for today"}
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <Button
+              className="bg-teal text-teal-foreground hover:bg-teal/90"
+              onClick={() => checkIn(note)}
+            >
+              {repDone && !log.minimumRep
+                ? "Update check-in"
+                : "Mark daily rep done"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => markMinimumRep(note)}
+              disabled={log.minimumRep}
+            >
+              {log.minimumRep
+                ? "10-min minimum logged"
+                : "Bad day · 10-min minimum"}
+            </Button>
+          </div>
         </div>
       </section>
     </div>

@@ -14,7 +14,11 @@ import { defaultTracks } from "./organizer";
 import { createSeedState } from "./seed";
 import { reviewCard } from "./sm2";
 import { clearState, saveState as saveLocal } from "./storage";
-import { computeStreakAfterStudy, getTodayLog } from "./stats";
+import {
+  computeStreakAfterStudy,
+  getTodayLog,
+  normalizeDailyLog,
+} from "./stats";
 import {
   exportStateJson,
   hydrateFromCloudAndLocal,
@@ -57,6 +61,8 @@ type Store = {
   advanceModule: (moduleId: string) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   checkIn: (note?: string) => void;
+  /** Count a bad day: 10-minute minimum still marks the daily rep done */
+  markMinimumRep: (note?: string) => void;
   resetAll: () => void;
   exportBackup: () => string;
   importBackup: (raw: string) => boolean;
@@ -179,8 +185,10 @@ function upsertTodayLog(
 ): AppState["logs"] {
   const today = todayKey();
   const existing = getTodayLog(state, today);
-  const next = { ...existing, ...patch, date: today };
-  const others = state.logs.filter((l) => l.date !== today);
+  const next = normalizeDailyLog({ ...existing, ...patch, date: today });
+  const others = state.logs
+    .filter((l) => l.date !== today)
+    .map((l) => normalizeDailyLog(l));
   return [...others, next].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -418,6 +426,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const markMinimumRep = useCallback((note = "") => {
+    setAppState((prev) => {
+      const streakInfo = computeStreakAfterStudy(prev);
+      const existing = getTodayLog(prev);
+      return {
+        ...prev,
+        ...streakInfo,
+        logs: upsertTodayLog(prev, {
+          minimumRep: true,
+          checkedIn: true,
+          note:
+            note.trim() ||
+            existing.note ||
+            "10-min minimum — showed up on a bad day.",
+        }),
+      };
+    });
+  }, []);
+
   const resetAll = useCallback(() => {
     clearState();
     const fresh = createSeedState();
@@ -470,6 +497,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       advanceModule,
       updateSettings,
       checkIn,
+      markMinimumRep,
       resetAll,
       exportBackup,
       importBackup,
@@ -491,6 +519,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       advanceModule,
       updateSettings,
       checkIn,
+      markMinimumRep,
       resetAll,
       exportBackup,
       importBackup,
