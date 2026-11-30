@@ -22,7 +22,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
 ];
 
 export function AppShell() {
-  const { ready, state } = useStore();
+  const { ready, syncStatus, state } = useStore();
   const [tab, setTab] = useState<Tab>("today");
   const due = dueCount(state);
   const solved = state.progressItems?.length ?? 0;
@@ -30,7 +30,7 @@ export function AppShell() {
   if (!ready) {
     return (
       <div className="flex min-h-dvh items-center justify-center text-muted-foreground">
-        Loading your path…
+        Loading your saved progress…
       </div>
     );
   }
@@ -53,6 +53,30 @@ export function AppShell() {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setTab("settings")}
+            className={`rounded-full px-3 py-1 text-xs font-medium ${
+              syncStatus === "saved"
+                ? "bg-teal/20 text-ink"
+                : syncStatus === "saving" || syncStatus === "loading"
+                  ? "bg-secondary text-muted-foreground"
+                  : syncStatus === "offline"
+                    ? "bg-amber/30 text-amber-foreground"
+                    : "bg-destructive/15 text-destructive"
+            }`}
+            title="Save status"
+          >
+            {syncStatus === "saved"
+              ? "Saved"
+              : syncStatus === "saving"
+                ? "Saving…"
+                : syncStatus === "loading"
+                  ? "Loading…"
+                  : syncStatus === "offline"
+                    ? "Local save"
+                    : "Save issue"}
+          </button>
           {solved > 0 && tab !== "organize" && (
             <button
               type="button"

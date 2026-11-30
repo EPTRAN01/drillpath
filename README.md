@@ -11,7 +11,7 @@ Spaced-repetition study app for **Ethan’s roadmap.sh machine learning path** �
 - **Cards** — filter by status or phase; starter deck from the roadmap; add your own
 - **Settings** — daily goal, commitment text, reset local data
 
-Progress is saved in **browser localStorage** (no account). Updating to this roadmap version reseeds the path if you were on the older deck.
+Progress **auto-saves**: browser local copy plus cloud Postgres (when published & signed in). Settings includes Sync now, download/import backup, and reset.
 
 ## The path (summary)
 

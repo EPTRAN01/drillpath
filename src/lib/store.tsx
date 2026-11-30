@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
@@ -12,8 +13,15 @@ import { todayKey } from "./dates";
 import { defaultTracks } from "./organizer";
 import { createSeedState } from "./seed";
 import { reviewCard } from "./sm2";
-import { clearState, loadState, saveState } from "./storage";
+import { clearState, saveState as saveLocal } from "./storage";
 import { computeStreakAfterStudy, getTodayLog } from "./stats";
+import {
+  exportStateJson,
+  hydrateFromCloudAndLocal,
+  parseImportedState,
+  pushRemoteState,
+  type SyncStatus,
+} from "./sync";
 import type {
   AppSettings,
   AppState,
@@ -27,6 +35,7 @@ import type {
 
 type Store = {
   ready: boolean;
+  syncStatus: SyncStatus;
   state: AppState;
   review: (cardId: string, rating: Rating) => void;
   addCard: (front: string, back: string, moduleId: string) => void;
@@ -49,6 +58,9 @@ type Store = {
   updateSettings: (patch: Partial<AppSettings>) => void;
   checkIn: (note?: string) => void;
   resetAll: () => void;
+  exportBackup: () => string;
+  importBackup: (raw: string) => boolean;
+  forceSync: () => Promise<void>;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -72,25 +84,84 @@ function emptyState(): AppState {
   };
 }
 
-type Snapshot = { ready: boolean; state: AppState };
+type Snapshot = {
+  ready: boolean;
+  syncStatus: SyncStatus;
+  state: AppState;
+};
 
-let memory: Snapshot = { ready: false, state: emptyState() };
+let memory: Snapshot = {
+  ready: false,
+  syncStatus: "loading",
+  state: emptyState(),
+};
 let hydrated = false;
+let hydratePromise: Promise<void> | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 
 function emit() {
   for (const listener of listeners) listener();
 }
 
-function hydrateFromStorage() {
+function setSyncStatus(syncStatus: SyncStatus) {
+  memory = { ...memory, syncStatus };
+  emit();
+}
+
+function scheduleCloudSave(state: AppState) {
+  if (typeof window === "undefined") return;
+  if (saveTimer) clearTimeout(saveTimer);
+  setSyncStatus("saving");
+  saveTimer = setTimeout(() => {
+    void (async () => {
+      const ok = await pushRemoteState(state);
+      // Only update status if this is still the latest scheduled save
+      setSyncStatus(ok ? "saved" : "offline");
+    })();
+  }, 450);
+}
+
+function setAppState(updater: (prev: AppState) => AppState) {
+  const prev = memory.state;
+  const next = updater(prev);
+  memory = { ...memory, ready: true, state: next };
+  saveLocal(next);
+  scheduleCloudSave(next);
+  emit();
+}
+
+function replaceAppState(state: AppState, syncStatus: SyncStatus = "saved") {
+  memory = { ready: true, syncStatus, state };
+  saveLocal(state);
+  emit();
+}
+
+async function ensureHydrated() {
   if (hydrated || typeof window === "undefined") return;
-  memory = { ready: true, state: loadState() };
-  hydrated = true;
+  if (hydratePromise) return hydratePromise;
+  hydratePromise = (async () => {
+    setSyncStatus("loading");
+    const { state, status } = await hydrateFromCloudAndLocal();
+    memory = { ready: true, syncStatus: status, state };
+    hydrated = true;
+    emit();
+  })().catch(() => {
+    hydratePromise = null;
+    memory = {
+      ready: true,
+      syncStatus: "offline",
+      state: createSeedState(),
+    };
+    hydrated = true;
+    emit();
+  });
+  return hydratePromise;
 }
 
 function subscribe(listener: () => void) {
-  hydrateFromStorage();
   listeners.add(listener);
+  void ensureHydrated();
   return () => listeners.delete(listener);
 }
 
@@ -99,21 +170,7 @@ function getSnapshot(): Snapshot {
 }
 
 function getServerSnapshot(): Snapshot {
-  return { ready: false, state: emptyState() };
-}
-
-function setAppState(updater: (prev: AppState) => AppState) {
-  const prev = getSnapshot().state;
-  const next = updater(prev);
-  memory = { ready: true, state: next };
-  saveState(next);
-  emit();
-}
-
-function replaceAppState(state: AppState) {
-  memory = { ready: true, state };
-  saveState(state);
-  emit();
+  return { ready: false, syncStatus: "loading", state: emptyState() };
 }
 
 function upsertTodayLog(
@@ -143,6 +200,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     getSnapshot,
     getServerSnapshot,
   );
+
+  useEffect(() => {
+    void ensureHydrated();
+  }, []);
 
   const review = useCallback((cardId: string, rating: Rating) => {
     setAppState((prev) => {
@@ -208,7 +269,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           source: input.source,
         };
         const streakInfo = computeStreakAfterStudy(prev);
-        // Ensure category exists on track
         const tracks = prev.tracks.map((t) => {
           if (t.id !== input.trackId) return t;
           if (t.categories.includes(input.category)) return t;
@@ -274,7 +334,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         categories: ["General", "Other"],
         builtin: false,
       };
-      return { ...prev, tracks: [...prev.tracks.filter((t) => t.id !== "inbox"), track, ...prev.tracks.filter((t) => t.id === "inbox")] };
+      return {
+        ...prev,
+        tracks: [
+          ...prev.tracks.filter((t) => t.id !== "inbox"),
+          track,
+          ...prev.tracks.filter((t) => t.id === "inbox"),
+        ],
+      };
     });
   }, []);
 
@@ -351,12 +418,43 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resetAll = useCallback(() => {
     clearState();
-    replaceAppState(createSeedState());
+    const fresh = createSeedState();
+    replaceAppState(fresh, "saving");
+    void pushRemoteState(fresh).then((ok) => {
+      setSyncStatus(ok ? "saved" : "offline");
+    });
+  }, []);
+
+  const exportBackup = useCallback(() => exportStateJson(memory.state), []);
+
+  const importBackup = useCallback((raw: string) => {
+    const parsed = parseImportedState(raw);
+    if (!parsed) return false;
+    const next = {
+      ...createSeedState(),
+      ...parsed,
+      version: 5 as const,
+      tracks: parsed.tracks?.length ? parsed.tracks : defaultTracks(),
+      progressItems: parsed.progressItems ?? [],
+    };
+    replaceAppState(next, "saving");
+    void pushRemoteState(next).then((ok) => {
+      setSyncStatus(ok ? "saved" : "offline");
+    });
+    return true;
+  }, []);
+
+  const forceSync = useCallback(async () => {
+    setSyncStatus("saving");
+    saveLocal(memory.state);
+    const ok = await pushRemoteState(memory.state);
+    setSyncStatus(ok ? "saved" : "offline");
   }, []);
 
   const value = useMemo(
     () => ({
       ready: snapshot.ready,
+      syncStatus: snapshot.syncStatus,
       state: snapshot.state,
       review,
       addCard,
@@ -371,9 +469,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       updateSettings,
       checkIn,
       resetAll,
+      exportBackup,
+      importBackup,
+      forceSync,
     }),
     [
       snapshot.ready,
+      snapshot.syncStatus,
       snapshot.state,
       review,
       addCard,
@@ -388,6 +490,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       updateSettings,
       checkIn,
       resetAll,
+      exportBackup,
+      importBackup,
+      forceSync,
     ],
   );
 
