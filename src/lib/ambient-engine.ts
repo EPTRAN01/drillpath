@@ -47,6 +47,16 @@ type Section = {
   mood: "mist" | "glow" | "rain" | "ember";
 };
 
+const B2 = 123.47;
+const G2 = 98.0;
+const F2 = 87.31;
+const Bb3 = 233.08;
+const Eb4 = 311.13;
+const Ab3 = 207.65;
+const Db4 = 277.18;
+const Gb4 = 369.99;
+const Bb4 = 466.16;
+
 const SECTIONS: Section[] = [
   {
     name: "emerald mist",
@@ -142,6 +152,102 @@ const SECTIONS: Section[] = [
     chordMs: 5200,
     melodyMs: 1000,
     filterHz: 1100,
+    mood: "mist",
+  },
+  {
+    name: "pine cabin",
+    chords: [
+      [G3, Bb3, D4],
+      [Eb4 / 2, G3, Bb3],
+      [F3, Ab3, C4],
+      [D3, F3, A3],
+    ],
+    bass: [G2, Eb4 / 4, F2, D3 / 2],
+    melody: [D4, F4, G4, Bb4 / 1, G4, F4, D4, C4, Bb3, D4],
+    sparkle: [G4, Bb4, D5, F5 / 1],
+    chordMs: 4700,
+    melodyMs: 880,
+    filterHz: 1250,
+    mood: "ember",
+  },
+  {
+    name: "moon tea",
+    chords: [
+      [A3, Db4, E4],
+      [F3, A3, Db4],
+      [E3, Ab3, B3],
+      [D3, Gb4 / 2, A3],
+    ],
+    bass: [A3 / 2, F2, E3 / 2, D3 / 2],
+    melody: [E4, Db4, A4, Ab3 * 2, E4, F4, E4, Db4],
+    sparkle: [A4, Db4 * 2, E5, Gb4],
+    chordMs: 5100,
+    melodyMs: 1050,
+    filterHz: 1450,
+    mood: "mist",
+  },
+  {
+    name: "green loft",
+    chords: [
+      [C4, Eb4, G4],
+      [Ab3, C4, Eb4],
+      [Bb3, D4, F4],
+      [G3, Bb3, D4],
+    ],
+    bass: [C3, Ab3 / 2, Bb3 / 2, G2],
+    melody: [G4, Eb4, F4, G4, Bb4, Ab3 * 2, G4, F4, Eb4],
+    sparkle: [Bb4, G4, Eb4 * 2, C5],
+    chordMs: 4300,
+    melodyMs: 820,
+    filterHz: 1550,
+    mood: "glow",
+  },
+  {
+    name: "snow porch",
+    chords: [
+      [E3, G3, B3, D4],
+      [C3, E3, G3, B3],
+      [A3, C4, E4],
+      [B2 * 2, D4, Gb4 / 1],
+    ],
+    bass: [E3 / 2, C3, A3 / 2, B2],
+    melody: [B4, G4, A4, B4, D5, C5, B4, A4, G4],
+    sparkle: [D5, E5, B4, G4],
+    chordMs: 4900,
+    melodyMs: 960,
+    filterHz: 980,
+    mood: "rain",
+  },
+  {
+    name: "ink & moss",
+    chords: [
+      [D3, F3, A3, C4],
+      [G3, Bb3, D4],
+      [A3, C4, E4],
+      [F3, A3, C4, Eb4],
+    ],
+    bass: [D3 / 2, G2, A3 / 2, F2],
+    melody: [A4, F4, G4, A4, C5, Bb4, A4, G4, F4, D4],
+    sparkle: [C5, A4, F5, D5],
+    chordMs: 4550,
+    melodyMs: 840,
+    filterHz: 1300,
+    mood: "ember",
+  },
+  {
+    name: "quiet spell",
+    chords: [
+      [F3, Ab3, C4],
+      [Db4 / 1, F3, Ab3],
+      [Eb4 / 2, G3, Bb3],
+      [Ab3, C4, Eb4],
+    ],
+    bass: [F2, Db4 / 4, Eb4 / 4, Ab3 / 2],
+    melody: [C4, Eb4, F4, Ab3 * 2, G4, F4, Eb4, C4],
+    sparkle: [Ab3 * 2, C5, Eb4 * 2, F5 / 1],
+    chordMs: 5300,
+    melodyMs: 1120,
+    filterHz: 1180,
     mood: "mist",
   },
 ];
@@ -501,6 +607,28 @@ function createEngine(): Engine {
       later(Math.max(320, gap), melodyTick);
     };
 
+    // Soft harmony / counter-melody layer
+    let h = 0;
+    const harmonyTick = () => {
+      if (!ctx || !alive) return;
+      const s = currentSection();
+      if (Math.random() > 0.35) {
+        const base = s.melody[(h + 2) % s.melody.length]!;
+        const harm = base * (Math.random() > 0.5 ? 1.25 : 0.75);
+        tone(harm, ctx.currentTime + 0.02, {
+          type: "sine",
+          attack: 0.08,
+          hold: 0.35,
+          release: 1.1,
+          peak: 0.045,
+          filterHz: s.filterHz * 0.85,
+          detune: (Math.random() - 0.5) * 6,
+        });
+      }
+      h += 1;
+      later(s.melodyMs * 1.35 + Math.random() * 500, harmonyTick);
+    };
+
     // Wandering bass fill every so often
     const fillTick = () => {
       if (!ctx || !alive) return;
@@ -543,6 +671,7 @@ function createEngine(): Engine {
 
     chordTick();
     later(700, melodyTick);
+    later(1400, harmonyTick);
     later(3500, fillTick);
     later(5500, arpTick);
     scheduleBeatLoop();
