@@ -7,54 +7,54 @@ import { getAmbientEngine } from "@/lib/ambient-engine";
 const KEY = "drillpath-ambient-muted";
 
 export function AmbientMusic() {
-  const [muted, setMuted] = useState(true);
-  const [ready, setReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [busy, setBusy] = useState(false);
 
+  // Never auto-start (browser policy). Only stop on unmount.
   useEffect(() => {
-    const stored = localStorage.getItem(KEY);
-    const startMuted = stored === null ? true : stored === "1";
-    setMuted(startMuted);
-    setReady(true);
+    return () => {
+      getAmbientEngine().stop();
+    };
   }, []);
 
-  useEffect(() => {
-    if (!ready) return;
+  async function toggle() {
+    if (busy) return;
+    setBusy(true);
     const engine = getAmbientEngine();
-    if (muted) {
-      engine.stop();
-    }
-    return () => {
-      engine.stop();
-    };
-  }, [ready, muted]);
-
-  function toggle() {
-    const next = !muted;
-    setMuted(next);
-    localStorage.setItem(KEY, next ? "1" : "0");
-    const engine = getAmbientEngine();
-    if (next) {
-      engine.stop();
-    } else {
-      engine.start();
-      engine.setVolume(0.22);
+    try {
+      if (playing) {
+        engine.stop();
+        setPlaying(false);
+        localStorage.setItem(KEY, "1");
+      } else {
+        engine.setVolume(0.55);
+        await engine.start();
+        setPlaying(true);
+        localStorage.setItem(KEY, "0");
+      }
+    } catch {
+      setPlaying(false);
+      localStorage.setItem(KEY, "1");
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
     <button
       type="button"
-      onClick={toggle}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-transform hover:scale-105 ${
-        muted
-          ? "bg-mist text-muted-foreground"
-          : "bg-teal/15 text-ink mana-edge animate-pulse-soft"
+      onClick={() => void toggle()}
+      disabled={busy}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-transform hover:scale-105 disabled:opacity-60 ${
+        playing
+          ? "bg-teal/15 text-ink mana-edge animate-pulse-soft"
+          : "bg-mist text-muted-foreground"
       }`}
-      title={muted ? "Play magical lofi ambient" : "Mute ambient"}
-      aria-pressed={!muted}
+      title={playing ? "Mute ambient lofi" : "Play magical lofi ambient"}
+      aria-pressed={playing}
     >
-      {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
-      {muted ? "Music" : "Lofi on"}
+      {playing ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
+      {playing ? "Lofi on" : "Play lofi"}
     </button>
   );
 }

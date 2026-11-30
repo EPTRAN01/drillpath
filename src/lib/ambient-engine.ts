@@ -1,10 +1,9 @@
 /**
  * Soft magical lofi pad — procedural Web Audio (no external track / license).
- * Emerald-chamber vibe: filtered noise bed + slow minor chords + gentle plucks.
  */
 
 type Engine = {
-  start: () => void;
+  start: () => Promise<void>;
   stop: () => void;
   setVolume: (v: number) => void;
   playing: () => boolean;
@@ -19,7 +18,7 @@ function createEngine(): Engine {
   let chordTimer: number | null = null;
   let pluckTimer: number | null = null;
   let alive = false;
-  let volume = 0.22;
+  let volume = 0.55;
 
   const chords = [
     [220.0, 261.63, 329.63],
@@ -29,7 +28,7 @@ function createEngine(): Engine {
   ];
 
   function ensureContext() {
-    if (ctx) return;
+    if (ctx && ctx.state !== "closed") return;
     const AC =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext })
@@ -46,16 +45,16 @@ function createEngine(): Engine {
     const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
-      data[i] = (Math.random() * 2 - 1) * 0.04;
+      data[i] = (Math.random() * 2 - 1) * 0.08;
     }
     noise = ctx.createBufferSource();
     noise.buffer = buffer;
     noise.loop = true;
     const noiseFilter = ctx.createBiquadFilter();
     noiseFilter.type = "lowpass";
-    noiseFilter.frequency.value = 700;
+    noiseFilter.frequency.value = 900;
     const noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.12;
+    noiseGain.gain.value = 0.18;
     noise.connect(noiseFilter);
     noiseFilter.connect(noiseGain);
     noiseGain.connect(master);
@@ -71,15 +70,16 @@ function createEngine(): Engine {
       osc.type = "triangle";
       osc.frequency.value = f;
       filter.type = "lowpass";
-      filter.frequency.value = 900;
-      g.gain.setValueAtTime(0.0001, when);
-      g.gain.exponentialRampToValueAtTime(0.045, when + 0.8);
-      g.gain.exponentialRampToValueAtTime(0.0001, when + 5.5);
+      filter.frequency.value = 1400;
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(0.12, when + 0.6);
+      g.gain.linearRampToValueAtTime(0.08, when + 2.5);
+      g.gain.linearRampToValueAtTime(0, when + 5.2);
       osc.connect(filter);
       filter.connect(g);
       g.connect(master);
       osc.start(when);
-      osc.stop(when + 5.8);
+      osc.stop(when + 5.4);
     }
   }
 
@@ -89,13 +89,13 @@ function createEngine(): Engine {
     const g = ctx.createGain();
     osc.type = "sine";
     osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(0.05, when + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + 1.4);
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(0.14, when + 0.03);
+    g.gain.linearRampToValueAtTime(0, when + 1.2);
     osc.connect(g);
     g.connect(master);
     osc.start(when);
-    osc.stop(when + 1.5);
+    osc.stop(when + 1.3);
   }
 
   function scheduleLoop() {
@@ -103,9 +103,9 @@ function createEngine(): Engine {
     let i = 0;
     const tick = () => {
       if (!ctx || !alive) return;
-      playChord(chords[i % chords.length]!, ctx.currentTime + 0.05);
+      playChord(chords[i % chords.length]!, ctx.currentTime + 0.02);
       i += 1;
-      chordTimer = window.setTimeout(tick, 5200);
+      chordTimer = window.setTimeout(tick, 4800);
     };
     tick();
 
@@ -113,11 +113,11 @@ function createEngine(): Engine {
     let p = 0;
     const pluck = () => {
       if (!ctx || !alive) return;
-      playPluck(pluckNotes[p % pluckNotes.length]!, ctx.currentTime + 0.02);
+      playPluck(pluckNotes[p % pluckNotes.length]!, ctx.currentTime + 0.01);
       p += 1;
-      pluckTimer = window.setTimeout(pluck, 2800 + Math.random() * 1800);
+      pluckTimer = window.setTimeout(pluck, 2200 + Math.random() * 1400);
     };
-    pluckTimer = window.setTimeout(pluck, 1600);
+    pluckTimer = window.setTimeout(pluck, 900);
   }
 
   function clearTimers() {
@@ -128,13 +128,19 @@ function createEngine(): Engine {
   }
 
   return {
-    start() {
-      if (alive) return;
+    async start() {
+      if (alive) {
+        if (ctx?.state === "suspended") await ctx.resume();
+        return;
+      }
       ensureContext();
       if (!ctx) return;
-      void ctx.resume();
+      await ctx.resume();
       startNoise();
       alive = true;
+      // Immediate audible cue so the click clearly "worked"
+      playChord(chords[0]!, ctx.currentTime + 0.01);
+      playPluck(440, ctx.currentTime + 0.05);
       scheduleLoop();
     },
     stop() {
