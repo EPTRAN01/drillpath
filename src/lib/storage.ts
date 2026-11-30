@@ -1,6 +1,9 @@
 import { defaultTracks, TRACK_NEETCODE } from "./organizer";
-import { createSeedState, SENIOR_CRAFT_MODULE } from "./seed";
-import { mergeSeniorTipCards, SENIOR_CRAFT_MODULE_ID } from "./senior-tips";
+import {
+  createSeedState,
+  mergePathModules,
+  mergePlanCards,
+} from "./seed";
 import type { AppState, ProgressItem, SolvedProblem, Track } from "./types";
 
 const KEY = "drillpath-state-v5";
@@ -54,21 +57,14 @@ function migrate(parsed: Record<string, unknown>): AppState {
       ? oldProgress
       : fromSolvedProblems(oldSolved);
 
-  const rawModules = Array.isArray(parsed.modules)
-    ? (parsed.modules as AppState["modules"])
-    : base.modules;
-  const modules = rawModules.some((m) => m.id === SENIOR_CRAFT_MODULE_ID)
-    ? rawModules
-    : [{ ...SENIOR_CRAFT_MODULE }, ...rawModules];
-
   const rawCards = Array.isArray(parsed.cards)
     ? (parsed.cards as AppState["cards"])
     : base.cards;
 
   return {
     ...base,
-    cards: mergeSeniorTipCards(rawCards),
-    modules,
+    cards: mergePlanCards(rawCards),
+    modules: mergePathModules(parsed.modules as AppState["modules"] | undefined),
     logs: Array.isArray(parsed.logs) ? (parsed.logs as AppState["logs"]) : [],
     tracks: mergeTracks(parsed.tracks as Track[] | undefined),
     progressItems,

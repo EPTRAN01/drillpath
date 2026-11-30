@@ -3,7 +3,12 @@
 import { Check, Lock, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EFFICIENCY_RULES, LATER_OR_SKIP, NEETCODE_PATTERNS } from "@/lib/seed";
+import {
+  EFFICIENCY_RULES,
+  LATER_OR_SKIP,
+  NEETCODE_PATTERNS,
+  PHASE0_FOCUS_PATTERNS,
+} from "@/lib/seed";
 import { TRACK_NEETCODE } from "@/lib/organizer";
 import { useStore } from "@/lib/store";
 import { moduleProgress } from "@/lib/stats";
@@ -13,40 +18,44 @@ export function PathPanel() {
   const modules = [...state.modules]
     .filter((m) => m.phase >= 0)
     .sort((a, b) => a.order - b.order);
-  const craft = state.modules.find((m) => m.phase < 0);
+  const ongoing = [...state.modules]
+    .filter((m) => m.phase < 0)
+    .sort((a, b) => a.order - b.order);
 
   return (
     <div className="space-y-6">
       <div className="animate-rise">
         <h2 className="font-heading text-2xl text-ink">The whole path</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          roadmap.sh ML topics, ordered for a sophomore targeting Summer 2027 /
-          2028 internships. One phase at a time — each builds on the last.
+          Summer 2027 internship goal (SWE / AI-ML / PM): one ML phase at a
+          time, daily NeetCode, inventory project, piano craft in parallel.
         </p>
       </div>
 
-      {craft && (
-        <section className="animate-rise rounded-2xl border border-amber/40 bg-amber/10 p-5 backdrop-blur-sm">
+      {ongoing.map((mod) => (
+        <section
+          key={mod.id}
+          className="animate-rise rounded-2xl border border-amber/40 bg-amber/10 p-5 backdrop-blur-sm"
+        >
           <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-            Ongoing · {craft.when}
+            Ongoing · {mod.when}
           </p>
-          <h3 className="mt-1 font-heading text-xl text-ink">{craft.title}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{craft.why}</p>
+          <h3 className="mt-1 font-heading text-xl text-ink">{mod.title}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">{mod.why}</p>
           <ul className="mt-3 space-y-1 text-sm text-foreground/85">
-            {craft.focus.map((f) => (
+            {mod.focus.map((f) => (
               <li key={f}>· {f}</li>
             ))}
           </ul>
           <p className="mt-3 text-sm">
             <span className="font-medium text-teal">Finish line: </span>
-            {craft.finishLine}
+            {mod.finishLine}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            Review these as flashcards (Cards → Senior coding craft) and practice
-            them in your next PR or NeetCode writeup.
+            Review matching flashcards under Cards → {mod.title}.
           </p>
         </section>
-      )}
+      ))}
 
       <section className="animate-rise overflow-x-auto rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm">
         <table className="w-full min-w-[36rem] text-left text-sm">
@@ -92,8 +101,8 @@ export function PathPanel() {
           NeetCode patterns (Phase 0)
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Work these in order. Log finished problems on the Organize tab — they
-          show up as completed under each pattern.
+          1 problem/day · 45-min cap. Start with the first five patterns. Log
+          finishes on Organize — they land under each pattern.
         </p>
         <ol className="mt-4 space-y-2.5">
           {NEETCODE_PATTERNS.map((p, i) => {
@@ -101,10 +110,15 @@ export function PathPanel() {
               (prob) =>
                 prob.trackId === TRACK_NEETCODE && prob.category === p.name,
             ).length;
+            const focus = (
+              PHASE0_FOCUS_PATTERNS as readonly string[]
+            ).includes(p.name);
             return (
               <li
                 key={p.name}
-                className="flex gap-3 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm"
+                className={`flex gap-3 rounded-xl px-3 py-2.5 text-sm ${
+                  focus ? "bg-teal/15 ring-1 ring-teal/25" : "bg-secondary/60"
+                }`}
               >
                 <span className="w-6 shrink-0 font-medium text-teal">
                   {i + 1}
@@ -112,6 +126,11 @@ export function PathPanel() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium text-ink">{p.name}</p>
+                    {focus && (
+                      <span className="rounded-md bg-amber/40 px-1.5 py-0.5 text-[11px] text-ink">
+                        Phase 0 focus
+                      </span>
+                    )}
                     {n > 0 && (
                       <span className="rounded-md bg-teal/25 px-1.5 py-0.5 text-[11px] text-ink">
                         {n} completed
