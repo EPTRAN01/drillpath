@@ -50,11 +50,15 @@ export function AmbientMusic() {
           ? "bg-teal/15 text-ink mana-edge animate-pulse-soft"
           : "bg-mist text-muted-foreground"
       }`}
-      title={playing ? "Mute ambient lofi" : "Play magical lofi ambient"}
+      title={
+        playing
+          ? "Mute ambient lofi"
+          : "Play magical lofi — evolving sections, melody, and soft drums"
+      }
       aria-pressed={playing}
     >
       {playing ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
-      {playing ? "Lofi on" : "Play lofi"}
+      {playing ? "Lofi live" : "Play lofi"}
     </button>
   );
 }

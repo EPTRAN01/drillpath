@@ -1,5 +1,6 @@
 /**
- * Soft magical lofi pad — procedural Web Audio (no external track / license).
+ * Magical lofi study pad — procedural Web Audio with section variation.
+ * No external tracks / licenses.
  */
 
 type Engine = {
@@ -11,21 +12,150 @@ type Engine = {
 
 let shared: Engine | null = null;
 
+const A3 = 220.0;
+const B3 = 246.94;
+const C4 = 261.63;
+const D4 = 293.66;
+const E4 = 329.63;
+const F4 = 349.23;
+const G4 = 392.0;
+const A4 = 440.0;
+const B4 = 493.88;
+const C5 = 523.25;
+const D5 = 587.33;
+const E5 = 659.25;
+const F5 = 698.46;
+const G3 = 196.0;
+const F3 = 174.61;
+const D3 = 146.83;
+const E3 = 164.81;
+const C3 = 130.81;
+
+type Section = {
+  name: string;
+  chords: number[][];
+  bass: number[];
+  melody: number[];
+  sparkle: number[];
+  chordMs: number;
+  melodyMs: number;
+  filterHz: number;
+  mood: "mist" | "glow" | "rain" | "ember";
+};
+
+const SECTIONS: Section[] = [
+  {
+    name: "emerald mist",
+    chords: [
+      [A3, C4, E4],
+      [G3, B3, D4],
+      [F3, A3, C4],
+      [D3, F3, A3],
+    ],
+    bass: [A3 / 2, G3 / 2, F3 / 2, D3 / 2],
+    melody: [E4, G4, A4, G4, E4, D4, C4, E4],
+    sparkle: [C5, E5, G4, A4],
+    chordMs: 4600,
+    melodyMs: 900,
+    filterHz: 1200,
+    mood: "mist",
+  },
+  {
+    name: "library glow",
+    chords: [
+      [C4, E4, G4],
+      [A3, C4, E4],
+      [F3, A3, C4],
+      [G3, B3, D4],
+    ],
+    bass: [C3, A3 / 2, F3 / 2, G3 / 2],
+    melody: [G4, E4, F4, G4, A4, G4, E4, D4, C4, E4],
+    sparkle: [E5, D5, C5, G4],
+    chordMs: 4200,
+    melodyMs: 780,
+    filterHz: 1500,
+    mood: "glow",
+  },
+  {
+    name: "soft rain",
+    chords: [
+      [E3, G3, B3],
+      [A3, C4, E4],
+      [D3, F3, A3],
+      [C3, E3, G3],
+    ],
+    bass: [E3 / 2, A3 / 2, D3 / 2, C3],
+    melody: [B4, A4, G4, E4, G4, A4, B4, C5, A4, G4],
+    sparkle: [B4, D5, E5, C5],
+    chordMs: 5000,
+    melodyMs: 1100,
+    filterHz: 1000,
+    mood: "rain",
+  },
+  {
+    name: "ember dusk",
+    chords: [
+      [D3, F3, A3],
+      [F3, A3, C4],
+      [G3, B3, D4],
+      [A3, C4, E4],
+    ],
+    bass: [D3 / 2, F3 / 2, G3 / 2, A3 / 2],
+    melody: [A4, F4, G4, A4, C5, B4, A4, G4, F4, A4],
+    sparkle: [F5, D5, C5, A4],
+    chordMs: 4400,
+    melodyMs: 860,
+    filterHz: 1350,
+    mood: "ember",
+  },
+  {
+    name: "mana garden",
+    chords: [
+      [G3, B3, D4],
+      [E3, G3, B3],
+      [C4, E4, G4],
+      [D3, F3, A3],
+    ],
+    bass: [G3 / 2, E3 / 2, C3, D3 / 2],
+    melody: [D4, E4, G4, A4, G4, E4, D4, B3, D4, E4],
+    sparkle: [G4, B4, D5, E5],
+    chordMs: 4800,
+    melodyMs: 940,
+    filterHz: 1600,
+    mood: "glow",
+  },
+  {
+    name: "night study",
+    chords: [
+      [A3, C4, E4, G4],
+      [F3, A3, C4, E4],
+      [D3, F3, A3, C4],
+      [E3, G3, B3, D4],
+    ],
+    bass: [A3 / 2, F3 / 2, D3 / 2, E3 / 2],
+    melody: [C5, A4, G4, E4, F4, G4, A4, E4],
+    sparkle: [A4, C5, E5, G4],
+    chordMs: 5200,
+    melodyMs: 1000,
+    filterHz: 1100,
+    mood: "mist",
+  },
+];
+
+function pick<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)]!;
+}
+
 function createEngine(): Engine {
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
+  let bus: GainNode | null = null;
   let noise: AudioBufferSourceNode | null = null;
-  let chordTimer: number | null = null;
-  let pluckTimer: number | null = null;
+  let timers: number[] = [];
   let alive = false;
   let volume = 0.55;
-
-  const chords = [
-    [220.0, 261.63, 329.63],
-    [196.0, 246.94, 293.66],
-    [174.61, 220.0, 261.63],
-    [146.83, 196.0, 246.94],
-  ];
+  let sectionIndex = 0;
+  let bar = 0;
 
   function ensureContext() {
     if (ctx && ctx.state !== "closed") return;
@@ -36,95 +166,317 @@ function createEngine(): Engine {
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = volume;
+    bus = ctx.createGain();
+    bus.gain.value = 1;
+    // Soft “room” via delayed quieter bus
+    const delay = ctx.createDelay(1.2);
+    delay.delayTime.value = 0.28;
+    const delayGain = ctx.createGain();
+    delayGain.gain.value = 0.22;
+    const delayFilter = ctx.createBiquadFilter();
+    delayFilter.type = "lowpass";
+    delayFilter.frequency.value = 1800;
+    bus.connect(master);
+    bus.connect(delay);
+    delay.connect(delayFilter);
+    delayFilter.connect(delayGain);
+    delayGain.connect(master);
     master.connect(ctx.destination);
   }
 
+  function later(ms: number, fn: () => void) {
+    const id = window.setTimeout(() => {
+      if (!alive) return;
+      fn();
+    }, ms);
+    timers.push(id);
+    return id;
+  }
+
+  function clearTimers() {
+    for (const id of timers) window.clearTimeout(id);
+    timers = [];
+  }
+
   function startNoise() {
-    if (!ctx || !master) return;
-    const seconds = 2;
+    if (!ctx || !bus) return;
+    const seconds = 3;
     const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
-      data[i] = (Math.random() * 2 - 1) * 0.08;
+      data[i] = (Math.random() * 2 - 1) * 0.07;
     }
     noise = ctx.createBufferSource();
     noise.buffer = buffer;
     noise.loop = true;
     const noiseFilter = ctx.createBiquadFilter();
     noiseFilter.type = "lowpass";
-    noiseFilter.frequency.value = 900;
+    noiseFilter.frequency.value = 850;
     const noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.18;
+    noiseGain.gain.value = 0.14;
     noise.connect(noiseFilter);
     noiseFilter.connect(noiseGain);
-    noiseGain.connect(master);
+    noiseGain.connect(bus);
     noise.start();
   }
 
-  function playChord(freqs: number[], when: number) {
-    if (!ctx || !master) return;
-    for (const f of freqs) {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      const filter = ctx.createBiquadFilter();
-      osc.type = "triangle";
-      osc.frequency.value = f;
-      filter.type = "lowpass";
-      filter.frequency.value = 1400;
-      g.gain.setValueAtTime(0, when);
-      g.gain.linearRampToValueAtTime(0.12, when + 0.6);
-      g.gain.linearRampToValueAtTime(0.08, when + 2.5);
-      g.gain.linearRampToValueAtTime(0, when + 5.2);
-      osc.connect(filter);
-      filter.connect(g);
-      g.connect(master);
-      osc.start(when);
-      osc.stop(when + 5.4);
-    }
+  function tone(
+    freq: number,
+    when: number,
+    opts: {
+      type?: OscillatorType;
+      attack?: number;
+      hold?: number;
+      release?: number;
+      peak?: number;
+      filterHz?: number;
+      detune?: number;
+    } = {},
+  ) {
+    if (!ctx || !bus) return;
+    const {
+      type = "triangle",
+      attack = 0.08,
+      hold = 0.4,
+      release = 1.2,
+      peak = 0.1,
+      filterHz = 1400,
+      detune = 0,
+    } = opts;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    osc.type = type;
+    osc.frequency.value = freq;
+    osc.detune.value = detune;
+    filter.type = "lowpass";
+    filter.frequency.value = filterHz;
+    const end = when + attack + hold + release;
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(peak, when + attack);
+    g.gain.linearRampToValueAtTime(peak * 0.7, when + attack + hold);
+    g.gain.linearRampToValueAtTime(0, end);
+    osc.connect(filter);
+    filter.connect(g);
+    g.connect(bus);
+    osc.start(when);
+    osc.stop(end + 0.02);
   }
 
-  function playPluck(freq: number, when: number) {
-    if (!ctx || !master) return;
+  function playChord(freqs: number[], when: number, filterHz: number, mood: Section["mood"]) {
+    const types: OscillatorType[] =
+      mood === "rain"
+        ? ["sine", "triangle"]
+        : mood === "ember"
+          ? ["triangle", "sine"]
+          : ["triangle", "sine"];
+    freqs.forEach((f, i) => {
+      tone(f, when + i * 0.02, {
+        type: types[i % types.length],
+        attack: 0.45,
+        hold: 1.8,
+        release: 2.6,
+        peak: 0.09 - i * 0.008,
+        filterHz,
+        detune: (i - 1) * 4,
+      });
+      // Soft octave shimmer
+      if (i === 0) {
+        tone(f * 2, when + 0.15, {
+          type: "sine",
+          attack: 0.6,
+          hold: 1.2,
+          release: 2.4,
+          peak: 0.03,
+          filterHz: filterHz * 0.9,
+        });
+      }
+    });
+  }
+
+  function playBass(freq: number, when: number) {
+    tone(freq, when, {
+      type: "sine",
+      attack: 0.05,
+      hold: 1.4,
+      release: 1.8,
+      peak: 0.13,
+      filterHz: 500,
+    });
+  }
+
+  function playMelody(freq: number, when: number, filterHz: number) {
+    tone(freq, when, {
+      type: Math.random() > 0.45 ? "sine" : "triangle",
+      attack: 0.02,
+      hold: 0.25,
+      release: 0.9,
+      peak: 0.11,
+      filterHz,
+      detune: (Math.random() - 0.5) * 8,
+    });
+    // Soft echo note
+    tone(freq, when + 0.3, {
+      type: "sine",
+      attack: 0.02,
+      hold: 0.15,
+      release: 0.7,
+      peak: 0.04,
+      filterHz: filterHz * 0.85,
+    });
+  }
+
+  function playSparkle(freq: number, when: number) {
+    tone(freq, when, {
+      type: "sine",
+      attack: 0.01,
+      hold: 0.08,
+      release: 0.7,
+      peak: 0.07,
+      filterHz: 3200,
+    });
+  }
+
+  /** Soft lofi “hat” — short filtered noise click */
+  function playHat(when: number) {
+    if (!ctx || !bus) return;
+    const length = Math.floor(ctx.sampleRate * 0.05);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 4000;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.035, when);
+    g.gain.linearRampToValueAtTime(0, when + 0.05);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(bus);
+    src.start(when);
+    src.stop(when + 0.06);
+  }
+
+  /** Soft kick thud */
+  function playKick(when: number) {
+    if (!ctx || !bus) return;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0, when);
-    g.gain.linearRampToValueAtTime(0.14, when + 0.03);
-    g.gain.linearRampToValueAtTime(0, when + 1.2);
+    osc.frequency.setValueAtTime(110, when);
+    osc.frequency.exponentialRampToValueAtTime(42, when + 0.18);
+    g.gain.setValueAtTime(0.14, when);
+    g.gain.linearRampToValueAtTime(0, when + 0.22);
     osc.connect(g);
-    g.connect(master);
+    g.connect(bus);
     osc.start(when);
-    osc.stop(when + 1.3);
+    osc.stop(when + 0.25);
   }
 
-  function scheduleLoop() {
+  function currentSection(): Section {
+    return SECTIONS[sectionIndex % SECTIONS.length]!;
+  }
+
+  function maybeAdvanceSection() {
+    // Every ~4 chord cycles, chance to morph into another section
+    if (bar > 0 && bar % 4 === 0 && Math.random() > 0.35) {
+      let next = Math.floor(Math.random() * SECTIONS.length);
+      if (next === sectionIndex) next = (next + 1) % SECTIONS.length;
+      sectionIndex = next;
+    }
+  }
+
+  function scheduleSectionLoops() {
     if (!ctx || !alive) return;
-    let i = 0;
-    const tick = () => {
-      if (!ctx || !alive) return;
-      playChord(chords[i % chords.length]!, ctx.currentTime + 0.02);
-      i += 1;
-      chordTimer = window.setTimeout(tick, 4800);
-    };
-    tick();
 
-    const pluckNotes = [329.63, 392.0, 440.0, 523.25, 392.0, 349.23];
-    let p = 0;
-    const pluck = () => {
+    const chordTick = () => {
       if (!ctx || !alive) return;
-      playPluck(pluckNotes[p % pluckNotes.length]!, ctx.currentTime + 0.01);
-      p += 1;
-      pluckTimer = window.setTimeout(pluck, 2200 + Math.random() * 1400);
+      maybeAdvanceSection();
+      const s = currentSection();
+      const i = bar % s.chords.length;
+      const t = ctx.currentTime + 0.02;
+      playChord(s.chords[i]!, t, s.filterHz, s.mood);
+      playBass(s.bass[i]!, t + 0.04);
+      if (Math.random() > 0.25) playKick(t);
+      if (Math.random() > 0.4) playHat(t + 0.22);
+      if (Math.random() > 0.55) playHat(t + 0.55);
+      bar += 1;
+      later(s.chordMs + (Math.random() * 400 - 150), chordTick);
     };
-    pluckTimer = window.setTimeout(pluck, 900);
-  }
 
-  function clearTimers() {
-    if (chordTimer) window.clearTimeout(chordTimer);
-    if (pluckTimer) window.clearTimeout(pluckTimer);
-    chordTimer = null;
-    pluckTimer = null;
+    let m = 0;
+    const melodyTick = () => {
+      if (!ctx || !alive) return;
+      const s = currentSection();
+      // Occasional rests / pattern flips for variation
+      if (Math.random() > 0.18) {
+        const note =
+          Math.random() > 0.72
+            ? pick(s.sparkle)
+            : s.melody[m % s.melody.length]!;
+        if (Math.random() > 0.8) {
+          playSparkle(note, ctx.currentTime + 0.01);
+        } else {
+          playMelody(note, ctx.currentTime + 0.01, s.filterHz);
+        }
+      }
+      m += 1;
+      // Sometimes double-time flurry
+      const gap =
+        Math.random() > 0.85
+          ? s.melodyMs * 0.45
+          : s.melodyMs + Math.random() * 420 - 120;
+      later(Math.max(320, gap), melodyTick);
+    };
+
+    // Wandering bass fill every so often
+    const fillTick = () => {
+      if (!ctx || !alive) return;
+      const s = currentSection();
+      if (Math.random() > 0.4) {
+        const walk = [pick(s.bass), pick(s.melody) / 2, pick(s.chords[0]!)];
+        walk.forEach((f, i) => {
+          tone(f, ctx!.currentTime + 0.02 + i * 0.28, {
+            type: "sine",
+            attack: 0.03,
+            hold: 0.2,
+            release: 0.5,
+            peak: 0.08,
+            filterHz: 700,
+          });
+        });
+      }
+      later(7000 + Math.random() * 5000, fillTick);
+    };
+
+    // Soft arpeggio bursts
+    const arpTick = () => {
+      if (!ctx || !alive) return;
+      const s = currentSection();
+      if (Math.random() > 0.35) {
+        const chord = pick(s.chords);
+        chord.forEach((f, i) => {
+          tone(f * (Math.random() > 0.5 ? 1 : 2), ctx!.currentTime + 0.02 + i * 0.14, {
+            type: "sine",
+            attack: 0.01,
+            hold: 0.1,
+            release: 0.55,
+            peak: 0.055,
+            filterHz: s.filterHz + 400,
+          });
+        });
+      }
+      later(9000 + Math.random() * 6000, arpTick);
+    };
+
+    chordTick();
+    later(700, melodyTick);
+    later(3500, fillTick);
+    later(5500, arpTick);
   }
 
   return {
@@ -136,12 +488,15 @@ function createEngine(): Engine {
       ensureContext();
       if (!ctx) return;
       await ctx.resume();
+      sectionIndex = Math.floor(Math.random() * SECTIONS.length);
+      bar = 0;
       startNoise();
       alive = true;
-      // Immediate audible cue so the click clearly "worked"
-      playChord(chords[0]!, ctx.currentTime + 0.01);
-      playPluck(440, ctx.currentTime + 0.05);
-      scheduleLoop();
+      const s = currentSection();
+      playChord(s.chords[0]!, ctx.currentTime + 0.01, s.filterHz, s.mood);
+      playMelody(s.melody[0]!, ctx.currentTime + 0.08, s.filterHz);
+      playBass(s.bass[0]!, ctx.currentTime + 0.05);
+      scheduleSectionLoops();
     },
     stop() {
       if (!alive && !ctx) return;
@@ -156,6 +511,8 @@ function createEngine(): Engine {
       void ctx?.close();
       ctx = null;
       master = null;
+      bus = null;
+      bar = 0;
     },
     setVolume(v: number) {
       volume = Math.max(0, Math.min(1, v));
@@ -170,4 +527,8 @@ function createEngine(): Engine {
 export function getAmbientEngine(): Engine {
   if (!shared) shared = createEngine();
   return shared;
+}
+
+export function ambientSectionCount(): number {
+  return SECTIONS.length;
 }
