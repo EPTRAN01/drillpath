@@ -10,7 +10,10 @@ import { moduleProgress } from "@/lib/stats";
 
 export function PathPanel() {
   const { state, advanceModule, setModuleStatus } = useStore();
-  const modules = [...state.modules].sort((a, b) => a.order - b.order);
+  const modules = [...state.modules]
+    .filter((m) => m.phase >= 0)
+    .sort((a, b) => a.order - b.order);
+  const craft = state.modules.find((m) => m.phase < 0);
 
   return (
     <div className="space-y-6">
@@ -21,6 +24,29 @@ export function PathPanel() {
           2028 internships. One phase at a time — each builds on the last.
         </p>
       </div>
+
+      {craft && (
+        <section className="animate-rise rounded-2xl border border-amber/40 bg-amber/10 p-5 backdrop-blur-sm">
+          <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
+            Ongoing · {craft.when}
+          </p>
+          <h3 className="mt-1 font-heading text-xl text-ink">{craft.title}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">{craft.why}</p>
+          <ul className="mt-3 space-y-1 text-sm text-foreground/85">
+            {craft.focus.map((f) => (
+              <li key={f}>· {f}</li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm">
+            <span className="font-medium text-teal">Finish line: </span>
+            {craft.finishLine}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Review these as flashcards (Cards → Senior coding craft) and practice
+            them in your next PR or NeetCode writeup.
+          </p>
+        </section>
+      )}
 
       <section className="animate-rise overflow-x-auto rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm">
         <table className="w-full min-w-[36rem] text-left text-sm">

@@ -371,7 +371,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const advanceModule = useCallback((moduleId: string) => {
     setAppState((prev) => {
-      const sorted = [...prev.modules].sort((a, b) => a.order - b.order);
+      const sorted = [...prev.modules]
+        .filter((m) => m.phase >= 0)
+        .sort((a, b) => a.order - b.order);
       const idx = sorted.findIndex((m) => m.id === moduleId);
       if (idx < 0) return prev;
 

@@ -4,6 +4,7 @@ import type { ProgressItem, Track } from "./types";
 
 export const TRACK_NEETCODE = "neetcode";
 export const TRACK_ML = "machine-learning";
+export const TRACK_CRAFT = "senior-craft";
 export const TRACK_PIANO = "piano";
 export const TRACK_INBOX = "inbox";
 
@@ -30,6 +31,21 @@ export function defaultTracks(): Track[] {
         "Deep learning",
         "NLP & transformers",
         "Projects",
+        "Other",
+      ],
+      builtin: true,
+    },
+    {
+      id: TRACK_CRAFT,
+      name: "Senior craft",
+      blurb: "Habits from working engineering leaders",
+      categories: [
+        "Simplicity",
+        "Debugging",
+        "Quality",
+        "Collaboration",
+        "Ownership",
+        "Learning",
         "Other",
       ],
       builtin: true,
@@ -79,6 +95,16 @@ const ML_HINTS: { re: RegExp; category: string }[] = [
   { re: /\bnlp|token|embedding|transformer|attention|bert|llm\b/i, category: "NLP & transformers" },
   { re: /\bproject|churn|classifier|portfolio|fastapi\b/i, category: "Projects" },
   { re: /\bmachine learning|\bml\b|logistic regression|linear regression\b/i, category: "Classic ML" },
+];
+
+const CRAFT_HINTS: { re: RegExp; category: string }[] = [
+  { re: /\bsimple|yagni|dry|abstract|orthogonal|module\b/i, category: "Simplicity" },
+  { re: /\bdebug|rubber.?duck|fail fast|profile|reproduce\b/i, category: "Debugging" },
+  { re: /\brefactor|test|naming|boy scout|broken window|clean code\b/i, category: "Quality" },
+  { re: /\bpr\b|code review|small diff|brooks|team\b/i, category: "Collaboration" },
+  { re: /\bown|postmortem|toil|ship|production\b/i, category: "Ownership" },
+  { re: /\bread code|learn|habit|practice programming\b/i, category: "Learning" },
+  { re: /\bsenior|craft|kent beck|fowler|kernighan|ousterhout\b/i, category: "Other" },
 ];
 
 const PIANO_HINTS: { re: RegExp; category: string }[] = [
@@ -167,14 +193,25 @@ function scoreTrack(title: string): {
     }
   }
 
+  for (const hint of CRAFT_HINTS) {
+    if (hint.re.test(t)) {
+      consider(
+        TRACK_CRAFT,
+        hint.category,
+        "guess",
+        `Craft keyword → ${hint.category}`,
+        68,
+      );
+      break;
+    }
+  }
+
   for (const hint of PIANO_HINTS) {
     if (hint.re.test(t)) {
       consider(
         TRACK_PIANO,
         hint.category,
-        /\bpiano|keyboard/i.test(t) || hint.category !== "Other"
-          ? "guess"
-          : "guess",
+        "guess",
         `Piano keyword → ${hint.category}`,
         /\bpiano|keyboard|hanon|chopin|bach|scale|arpeggio/i.test(t) ? 85 : 72,
       );

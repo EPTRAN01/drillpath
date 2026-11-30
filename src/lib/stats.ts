@@ -60,9 +60,10 @@ export function goalProgress(state: AppState, today = todayKey()): number {
 }
 
 export function currentModule(state: AppState): PathModule | undefined {
+  const phases = state.modules.filter((m) => m.phase >= 0);
   return (
-    state.modules.find((m) => m.status === "current") ??
-    state.modules.find((m) => m.status === "locked")
+    phases.find((m) => m.status === "current") ??
+    phases.find((m) => m.status === "locked")
   );
 }
 

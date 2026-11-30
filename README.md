@@ -7,9 +7,10 @@ Spaced-repetition study app for **Ethan’s roadmap.sh machine learning path** �
 - **Card status** — every card sits in **Needs review**, **Learning**, or **Completed**
 - **Today** — clear needs-review first (SM-2), hit a daily goal, streak + weekly check-ins, current phase finish line
 - **Path** — Phases 0–4 with when/focus/done-when, efficiency rules, and “later or skip”
-- **Organize** — polymath auto-organizer: log NeetCode, ML, piano, or custom tracks; auto-file into categories; track completed progress per track
-- **Cards** — filter by status or phase; starter deck from the roadmap; add your own
-- **Settings** — daily goal, commitment text, reset local data
+- **Organize** — polymath auto-organizer: log NeetCode, ML, senior craft, piano, or custom tracks
+- **Senior craft** — daily tip + spaced-repetition cards from Beck, Fowler, Kernighan/Pike, Ousterhout, Hunt & Thomas, Torvalds, Hickey, SRE culture
+- **Cards** — filter by status or module; roadmap + craft decks; add your own
+- **Settings** — sync, backup/import, daily goal, reset
 
 Progress **auto-saves**: browser local copy plus cloud Postgres (when published & signed in). Settings includes Sync now, download/import backup, and reset.
 

@@ -1,5 +1,9 @@
 import { todayKey } from "./dates";
 import { defaultTracks } from "./organizer";
+import {
+  SENIOR_CRAFT_MODULE_ID,
+  seniorTipCards,
+} from "./senior-tips";
 import type { AppState, Card, PathModule } from "./types";
 
 function id(prefix: string, n: number) {
@@ -97,6 +101,23 @@ export const NEETCODE_PATTERNS = [
     cue: "XOR, masks, set/clear/test bits",
   },
 ] as const;
+
+export const SENIOR_CRAFT_MODULE: PathModule = {
+  id: SENIOR_CRAFT_MODULE_ID,
+  phase: -1,
+  order: 0,
+  title: "Senior coding craft",
+  when: "Ongoing — alongside every phase",
+  why: "Interview loops and real jobs reward habits: clarity, small diffs, scientific debugging, and ownership — not only algorithms.",
+  focus: [
+    "Spaced-review tips from Beck, Fowler, Kernighan/Pike, Ousterhout, Hunt & Thomas, Torvalds, Hickey, SRE culture",
+    "Practice the habit in your next NeetCode writeup or project PR — not just memorize the quote",
+    "Prefer simple over clever; measure before optimizing; leave code cleaner than you found it",
+  ],
+  finishLine:
+    "You can explain 10 senior habits in your own words and show them in a PR or study writeup.",
+  status: "current",
+};
 
 export const PATH_MODULES: PathModule[] = [
   {
@@ -423,7 +444,7 @@ const SEED_CARDS: SeedCard[] = [
 
 export function createSeedState(): AppState {
   const today = todayKey();
-  const cards: Card[] = SEED_CARDS.map((c, i) => ({
+  const phaseCards: Card[] = SEED_CARDS.map((c, i) => ({
     id: id("card", i + 1),
     front: c.front,
     back: c.back,
@@ -435,11 +456,15 @@ export function createSeedState(): AppState {
     createdAt: new Date().toISOString(),
     lastReviewedAt: null,
   }));
+  const cards = [...phaseCards, ...seniorTipCards(today)];
 
   return {
     version: 5,
     cards,
-    modules: PATH_MODULES.map((m) => ({ ...m })),
+    modules: [
+      { ...SENIOR_CRAFT_MODULE },
+      ...PATH_MODULES.map((m) => ({ ...m })),
+    ],
     logs: [],
     tracks: defaultTracks(),
     progressItems: [],

@@ -9,6 +9,7 @@ import { ReviewSession } from "@/components/review-session";
 import { StatusOverview } from "@/components/status-overview";
 import { formatShortDate, weekdayLabel } from "@/lib/dates";
 import { useStore } from "@/lib/store";
+import { tipOfDay } from "@/lib/senior-tips";
 import {
   currentModule,
   directionTip,
@@ -20,14 +21,16 @@ import {
 } from "@/lib/stats";
 
 export function TodayPanel() {
-  const { state, checkIn } = useStore();
+  const { state, checkIn, addProgressItem } = useStore();
   const [reviewing, setReviewing] = useState(false);
   const [note, setNote] = useState(getTodayLog(state).note);
+  const [craftLogged, setCraftLogged] = useState(false);
 
   const due = dueCount(state);
   const done = reviewsTowardGoal(state);
   const progress = goalProgress(state);
   const tip = directionTip(state);
+  const craftTip = tipOfDay();
   const mod = currentModule(state);
   const week = weekActivity(state);
   const log = getTodayLog(state);
@@ -38,6 +41,47 @@ export function TodayPanel() {
 
   return (
     <div className="space-y-6">
+      <section className="animate-rise rounded-2xl border border-amber/40 bg-amber/10 p-5 backdrop-blur-sm sm:p-6">
+        <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
+          Senior craft · tip of the day
+        </p>
+        <h2 className="mt-2 font-heading text-xl text-ink sm:text-2xl">
+          {craftTip.habit}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-foreground/90">
+          {craftTip.detail}
+        </p>
+        <p className="mt-3 text-xs text-muted-foreground">— {craftTip.source}</p>
+        <Button
+          className="mt-4 bg-teal text-teal-foreground hover:bg-teal/90"
+          disabled={craftLogged}
+          onClick={() => {
+            addProgressItem({
+              title: craftTip.habit,
+              trackId: "senior-craft",
+              category:
+                craftTip.theme === "simplicity"
+                  ? "Simplicity"
+                  : craftTip.theme === "debugging"
+                    ? "Debugging"
+                    : craftTip.theme === "quality"
+                      ? "Quality"
+                      : craftTip.theme === "collaboration"
+                        ? "Collaboration"
+                        : craftTip.theme === "ownership"
+                          ? "Ownership"
+                          : craftTip.theme === "learning"
+                            ? "Learning"
+                            : "Other",
+              source: "manual",
+            });
+            setCraftLogged(true);
+          }}
+        >
+          {craftLogged ? "Logged to Senior craft" : "I practiced this — log it"}
+        </Button>
+      </section>
+
       <section className="animate-rise space-y-3">
         <div>
           <h2 className="font-heading text-2xl text-ink">Card status</h2>
